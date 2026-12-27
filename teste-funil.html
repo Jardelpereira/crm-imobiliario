@@ -47,10 +47,12 @@
   .gal figcaption button{padding:2px 8px;font-size:12px}
   .kanban{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}
   #funil{margin-left:calc(50% - 50vw + 8px);margin-right:calc(50% - 50vw + 8px);padding:0 8px 10px}
-  .col{flex:none;width:250px;min-width:0;background:rgba(255,255,255,.55);border:1px solid var(--bd);border-radius:12px;padding:0 8px 8px;min-height:140px}
+  .col{flex:none;width:250px;min-width:0;background:none;border:none;padding:0;min-height:140px}
   .col.over{outline:2px dashed var(--cor,var(--pri));outline-offset:-2px}
-  .col h4{margin:0 -8px 0;padding:9px 22px 9px 12px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:6px;color:#fff;background:var(--cor,var(--pri));
-    border-radius:12px 0 0 0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+  .col h4{margin:0;padding:9px 22px 9px 12px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:6px;color:#fff;background:var(--cor,var(--pri));
+    clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,8px 50%);padding-left:18px}
+  .col:first-child h4{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-left:12px;border-radius:8px 0 0 8px}
+  .col .corpo{margin-top:8px;padding:2px 8px 8px;border-radius:12px;min-height:110px}
   .col h4 .n{background:rgba(255,255,255,.28);border-radius:99px;padding:0 7px;font-size:12px}
   .col .tot{text-align:center;margin:8px 0;font-weight:700;font-size:15px;color:var(--tx)}
   .col .tot small{display:block;font-weight:400;font-size:11px;color:var(--mut)}
@@ -76,6 +78,28 @@
   #soltar div{min-width:190px;padding:14px 16px;border-radius:10px;text-align:center;font-weight:700;border:2px dashed currentColor}
   #soltar .ganho{color:var(--ok);background:#e8f4ee}#soltar .perda{color:var(--bad);background:#fdecec}
   #soltar div.over{filter:brightness(.93);border-style:solid}
+  body.modo-funil{background:#08151f radial-gradient(1200px 600px at 85% -10%,rgba(47,159,208,.35),transparent 60%) fixed,
+    radial-gradient(900px 500px at -10% 110%,rgba(34,169,154,.30),transparent 60%) fixed;color:#e8f1f5}
+  body.modo-funil::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:linear-gradient(rgba(120,200,230,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,200,230,.07) 1px,transparent 1px);background-size:32px 32px}
+  body.modo-funil main,body.modo-funil header{position:relative;z-index:1}
+  body.modo-funil .funtopo{color:#cfe3ec}
+  body.modo-funil .funtopo b{color:#fff;font-size:17px;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+  body.modo-funil #bencerr,body.modo-funil #topo button:not(.pri),body.modo-funil #topo input,body.modo-funil #topo select{background:rgba(255,255,255,.08);color:#e8f1f5;border-color:rgba(160,210,230,.25)}
+  body.modo-funil #topo input::placeholder{color:#9bb7c4}
+  body.modo-funil #topo select option{color:#2b2620}
+  body.modo-funil .col .corpo{background:rgba(255,255,255,.05);border:1px solid rgba(160,210,230,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  body.modo-funil .col h4{box-shadow:0 0 18px -4px var(--cor)}
+  body.modo-funil .col .tot{color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 12px rgba(120,200,230,.35)}
+  body.modo-funil .col .tot small{color:#9bb7c4}
+  body.modo-funil .col .vazio{border-color:rgba(160,210,230,.25);color:#9bb7c4}
+  body.modo-funil .kc{box-shadow:0 6px 18px rgba(0,0,0,.35)}
+  body.modo-funil .kc:hover{box-shadow:0 0 0 1px var(--cor),0 10px 26px rgba(0,0,0,.45);transform:translateY(-1px)}
+  body.modo-funil #msg{color:#cfe3ec}
+  body.modo-funil #funil::-webkit-scrollbar{height:8px}body.modo-funil #funil::-webkit-scrollbar-thumb{background:rgba(160,210,230,.3);border-radius:8px}
+  .semvenda{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+  .semvenda button{display:flex;align-items:center;gap:6px;font-size:13px}
+  .semvenda button b{font-weight:700}
   .hist{border-top:1px solid var(--bd);margin-top:12px;padding-top:10px}
   .hist li{margin-bottom:6px;font-size:13px}
   main{max-width:1100px}
@@ -960,6 +984,8 @@ function desenhar() {
   $("lista").classList.toggle("hide", telaAtual !== "clientes" || visao !== "lista");
   $("funil").classList.toggle("hide", telaAtual !== "clientes" || visao !== "funil");
   $("fstatus").classList.toggle("hide", visao === "funil");
+  $("funtopo").classList.toggle("hide", telaAtual !== "clientes" || visao !== "funil");
+  document.body.classList.toggle("modo-funil", telaAtual === "clientes" && visao === "funil");
   if (telaAtual === "inicio") return desenharInicio();
   if (telaAtual === "portfolio") return desenharPortfolio();
   if (telaAtual === "agenda") return desenharAgenda();
@@ -968,7 +994,6 @@ function desenhar() {
   if (telaAtual === "reavaliacao") return desenharReavaliacao();
   if (telaAtual === "cliente") { propostasCliente(); matchCliente(); return agendaCliente(); }
   const itens = filtrados();
-  $("funtopo").classList.toggle("hide", telaAtual !== "clientes" || visao !== "funil");
   if (visao === "funil") {
     const cols = Object.keys(STATUS).filter(k => k !== "reavaliacao" && (encerrados || !["fechado", "perdido"].includes(k)));
     const abertos = itens.filter(c => !["fechado", "perdido", "reavaliacao"].includes(c.status));
@@ -979,8 +1004,8 @@ function desenhar() {
     $("funil").innerHTML = cols.map(k => {
       const col = itens.filter(c => c.status === k), tot = col.reduce((t, c) => t + valorCli(c), 0);
       return `<div class="col" data-col="${k}" style="--cor:${CORES[k]}"><h4><span>${STATUS[k]}</span><span class="n">${col.length}</span></h4>
-        <div class="tot">${dinheiro(tot)}${col.some(c => !valorCli(c)) && col.length ? `<small>${col.filter(c => !valorCli(c)).length} sem valor</small>` : ""}</div>` +
-        (col.length ? col.map(cartaoFunil).join("") : `<div class="vazio">Arraste um cliente para cá</div>`) + "</div>";
+        <div class="corpo"><div class="tot">${dinheiro(tot)}${col.some(c => !valorCli(c)) && col.length ? `<small>${col.filter(c => !valorCli(c)).length} sem valor</small>` : ""}</div>` +
+        (col.length ? col.map(cartaoFunil).join("") : `<div class="vazio">Arraste um cliente para cá</div>`) + "</div></div>";
     }).join("");
     return;
   }
@@ -2096,7 +2121,9 @@ function desenharVendas() {
     .filter(x => x != null && x >= 0);
   const sem = clientes.filter(c => c.status === "fechado" && !vendas.some(v => v.cliente_id === c.id));
   $("vaviso").innerHTML = sem.length ? `<div class="etapa"><strong>${sem.length} cliente${sem.length > 1 ? "s" : ""} em "Chaves entregues" sem venda registrada.</strong>
-    <p>Clique em "Importar vendas concluídas" para trazer ${sem.length > 1 ? "todos" : "ele"} de uma vez.</p></div>` : "";
+    <p>Clique no cliente para registrar a venda${sem.length > 1 ? `, ou em "Importar vendas concluídas" para trazer todos de uma vez` : ""}.</p>
+    <div class="semvenda">${sem.map(c => `<button type="button" class="pri" data-semvenda="${c.id}" title="Registrar a venda deste cliente"><b>${esc(c.nome)}</b>${valorCli(c) ? " · " + dinheiro(valorCli(c)) : ""} ▶</button>
+      <button type="button" data-vercli="${c.id}" title="Abrir a ficha do cliente">Ver cliente</button>`).join("")}</div></div>` : "";
   desenharReceber();
   $("vkpis").innerHTML = [
     [lista.length, "vendas no período"],
@@ -2208,6 +2235,12 @@ $("vform").onsubmit = async e => {
 $("vnova").onclick = () => abrirVenda();
 
 // Ao chegar em "Chaves entregues", oferece registrar a venda (uma vez por cliente).
+$("vaviso").onclick = e => {
+  const b = e.target.closest("[data-semvenda],[data-vercli]"); if (!b) return;
+  const c = clientes.find(x => x.id === (b.dataset.semvenda || b.dataset.vercli)); if (!c) return;
+  if (b.dataset.vercli) return abrir(c);
+  abrirVenda({ cliente_id: c.id, imovel_id: c.imovel_id, valor_venda: c.valor_imovel || imoveis.find(i => i.id === c.imovel_id)?.preco || "" });
+};
 function oferecerVenda(c) {
   if (!c || c.status !== "fechado" || faltaV8 || vendas.some(v => v.cliente_id === c.id)) return;
   if (confirm(`${c.nome} chegou em "Chaves entregues". Registrar a venda e a comissão agora?`))
