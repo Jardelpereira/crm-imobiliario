@@ -357,7 +357,7 @@
     <span><b id="marcanome">CRM Imobiliário</b><small id="marcasub">Clientes e imóveis</small></span>
   </a>
   <nav id="menu" class="hide">
-    <button data-nav="inicio">Início</button><button data-nav="clientes">Clientes</button><button data-nav="reavaliacao">Reavaliação<span id="rvbadge" class="badge hide"></span></button><button data-nav="agenda">Agenda<span id="agbadge" class="badge hide"></span></button><button data-nav="portfolio">Portfólio</button><button data-nav="vendas">Minhas vendas</button><button data-nav="gastos">Gastos</button><button data-nav="perfil">Meu perfil</button>
+    <button data-nav="inicio">Início</button><button data-nav="clientes">Clientes</button><button data-nav="reavaliacao">Reavaliação<span id="rvbadge" class="badge hide"></span></button><button data-nav="perdidos">Perdidos</button><button data-nav="agenda">Agenda<span id="agbadge" class="badge hide"></span></button><button data-nav="portfolio">Portfólio</button><button data-nav="vendas">Minhas vendas</button><button data-nav="gastos">Gastos</button><button data-nav="perfil">Meu perfil</button>
     <a id="lvitrine" href="vitrine.html" target="_blank" rel="noopener">Ver meu site ↗</a>
   </nav>
   <span class="conta"><button id="instalar" class="hide btn-inst" title="Colocar um ícone do CRM na tela do celular">📲 Instalar app</button><span id="quem" class="mut"></span><button id="sair" class="hide">Sair</button></span>
@@ -550,6 +550,13 @@
       <p class="mut" style="margin-top:0">Clientes sem aprovação da Caixa, ou que você colocou em espera por outro motivo. Ficam aqui até a data escolhida (30 dias por padrão) e depois voltam para "Simulação / proposta".</p>
       <div id="raviso"></div>
       <div class="card" id="rvlista"></div>
+    </section>
+
+    <section id="perdidos" class="hide">
+      <div class="secao-tit"><h2>Clientes perdidos <span class="mut" id="pdqtd" style="font-size:15px;font-weight:400"></span></h2></div>
+      <p class="mut" style="margin-top:0">Ficam aqui, fora da lista de clientes, do funil e do radar. Quando um deles voltar a falar com você, toque em "Voltou a falar comigo" e ele volta para "Primeiro contato".</p>
+      <input id="pdbusca" placeholder="Buscar por nome ou telefone" style="margin-bottom:12px">
+      <div class="card" id="pdlista"></div>
     </section>
 
     <section id="gastos" class="hide">
@@ -894,7 +901,7 @@ const MODELOS = {
 };
 
 for (const [k, v] of Object.entries(STATUS)) {
-  $("fstatus").add(new Option(v, k));
+  if (k !== "perdido") $("fstatus").add(new Option(v, k));
   $("form").status.add(new Option(v, k));
 }
 
@@ -960,7 +967,7 @@ async function carregar() {
 function filtrados() {
   const q = $("busca").value.toLowerCase(), st = $("fstatus").value;
   const itens = clientes.filter(c =>
-    (st ? c.status === st : c.status !== "reavaliacao") && // em reavaliação só aparece na aba Reavaliação (ou escolhendo essa etapa no filtro)
+    (st ? c.status === st : !["reavaliacao", "perdido"].includes(c.status)) && // perdidos ficam só na aba Perdidos // em reavaliação só aparece na aba Reavaliação (ou escolhendo essa etapa no filtro)
     [c.nome, c.telefone, c.interesse, c.email, c.cpf].join(" ").toLowerCase().includes(q));
   if ($("ordem").value === "contato") {
     const t = c => resumo[c.id] ? new Date(resumo[c.id].ultimo).getTime() : 0; // nunca contatado vem primeiro
@@ -1017,15 +1024,16 @@ function desenhar() {
   if (telaAtual === "vendas") return desenharVendas();
   if (telaAtual === "gastos") return desenharGastos();
   if (telaAtual === "reavaliacao") return desenharReavaliacao();
+  if (telaAtual === "perdidos") return desenharPerdidos();
   if (telaAtual === "cliente") { propostasCliente(); matchCliente(); return agendaCliente(); }
   const itens = filtrados();
   if (visao === "funil") {
-    const cols = Object.keys(STATUS).filter(k => k !== "reavaliacao" && (encerrados || !["fechado", "perdido"].includes(k)));
+    const cols = Object.keys(STATUS).filter(k => !["reavaliacao", "perdido"].includes(k) && (encerrados || k !== "fechado"));
     const abertos = itens.filter(c => !["fechado", "perdido", "reavaliacao"].includes(c.status));
-    const nFec = itens.filter(c => c.status === "fechado").length, nPer = itens.filter(c => c.status === "perdido").length;
+    const nFec = itens.filter(c => c.status === "fechado").length;
     $("funtopo").innerHTML = `<span><b>${dinheiro(abertos.reduce((t, c) => t + valorCli(c), 0))}</b> em ${abertos.length} negócio${abertos.length === 1 ? "" : "s"} em andamento
       ${faltaV7 ? "" : `· <span class="pill ruim">${plural(abertos.filter(c => proxAtiv(c)?.atrasado).length, "atrasado")}</span> <span class="pill atencao">${abertos.filter(c => !proxAtiv(c)).length} sem próxima ação</span>`}</span>
-      <button type="button" id="bencerr">${encerrados ? "Esconder" : "Mostrar"} chaves entregues (${nFec}) e perdidos (${nPer})</button>`;
+      <button type="button" id="bencerr">${encerrados ? "Esconder" : "Mostrar"} chaves entregues (${nFec})</button>`;
     $("funil").innerHTML = cols.map(k => {
       const col = itens.filter(c => c.status === k), tot = col.reduce((t, c) => t + valorCli(c), 0);
       return `<div class="col" data-col="${k}" style="--cor:${CORES[k]}"><h4><span>${STATUS[k]}</span><span class="n">${col.length}</span></h4>
@@ -1342,8 +1350,8 @@ $("ordem").onchange = desenhar;
 // Telas do menu (início, clientes, portfólio, perfil) e telas internas (cliente, relatório, imóvel).
 // As internas entram no histórico do navegador, então o botão voltar do celular também funciona.
 let telaAtual = "inicio", nivel = 0, base = "inicio";
-const SECOES = { inicio: "inicio", cliente: "form", relatorio: "relatorio", agenda: "agenda", reavaliacao: "reavaliacao", portfolio: "portfolio", vendas: "vendas", gastos: "gastos", imovel: "imovelform", perfil: "perfilform" };
-const RAIZ = ["inicio", "clientes", "reavaliacao", "agenda", "portfolio", "vendas", "gastos", "perfil"];
+const SECOES = { inicio: "inicio", cliente: "form", relatorio: "relatorio", agenda: "agenda", reavaliacao: "reavaliacao", perdidos: "perdidos", portfolio: "portfolio", vendas: "vendas", gastos: "gastos", imovel: "imovelform", perfil: "perfilform" };
+const RAIZ = ["inicio", "clientes", "reavaliacao", "perdidos", "agenda", "portfolio", "vendas", "gastos", "perfil"];
 function tela(t) {
   telaAtual = t;
   $("topo").classList.toggle("hide", t !== "clientes");
@@ -1543,7 +1551,7 @@ async function linkSite(imovel) {
   if (imovel) u.searchParams.set("i", imovel);
   return u.href;
 }
-const TELAS_MENU = { clientes: "Clientes", reavaliacao: "Reavaliação", agenda: "Agenda", portfolio: "Portfólio", vendas: "Minhas vendas", gastos: "Gastos", vitrine: "Ver meu site" };
+const TELAS_MENU = { clientes: "Clientes", reavaliacao: "Reavaliação", perdidos: "Perdidos", agenda: "Agenda", portfolio: "Portfólio", vendas: "Minhas vendas", gastos: "Gastos", vitrine: "Ver meu site" };
 function aplicarMenu() {
   const ocultas = perfil?.menu_oculto || [];
   for (const b of document.querySelectorAll("#menu [data-nav]")) if (TELAS_MENU[b.dataset.nav]) b.classList.toggle("hide", ocultas.includes(b.dataset.nav));
@@ -1661,7 +1669,7 @@ document.addEventListener("click", e => {
   if (a === "novoimovel") abrirImovel(null);
   if (a === "share") compartilharSite();
   if (a === "contato") { $("ordem").value = "contato"; irRaiz("clientes"); }
-  if (["clientes", "agenda", "reavaliacao", "portfolio", "vendas", "gastos", "perfil"].includes(a)) irRaiz(a);
+  if (["clientes", "agenda", "reavaliacao", "perdidos", "portfolio", "vendas", "gastos", "perfil"].includes(a)) irRaiz(a);
   if (a === "novocomp") abrirComp({});
   if (a === "agvisita") abrirComp({ tipo: "visita", cliente_id: editId });
   if (a === "agretorno") abrirComp({ tipo: "retorno", cliente_id: editId });
@@ -2743,6 +2751,31 @@ $("rvlista").onclick = async e => {
   }
   if (!prontoReav(c) && !confirm("Ainda não passaram os 30 dias. Voltar para a esteira mesmo assim?")) return;
   await mover(c.id, "proposta");
+};
+function desenharPerdidos() {
+  const q = $("pdbusca").value.toLowerCase();
+  const todos = clientes.filter(c => c.status === "perdido");
+  const lista = todos.filter(c => [c.nome, c.telefone].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => (entrouEtapa[b.id] || b.atualizado_em || "").localeCompare(entrouEtapa[a.id] || a.atualizado_em || ""));
+  $("pdqtd").textContent = todos.length ? `(${todos.length})` : "";
+  $("pdlista").innerHTML = lista.length ? lista.map(c => {
+    const desde = entrouEtapa[c.id] || c.atualizado_em;
+    return `<div class="rvlinha">
+      <div class="secao-tit" style="margin:0 0 4px"><strong><a href="#" data-pde="${c.id}">${esc(c.nome)}</a></strong><span class="mut" style="font-size:13px">${esc(c.telefone || "")}</span></div>
+      <div class="mut" style="font-size:13px">${desde ? "Perdido " + haDias(diasDesde(desde)) : "Perdido"}${c.interesse ? " · " + esc(c.interesse) : ""}</div>
+      <div class="bar" style="margin:8px 0 0"><button data-pde="${c.id}">Abrir</button>
+        <button class="pri" data-pdvolta="${c.id}">Voltou a falar comigo</button></div></div>`;
+  }).join("") : `<p class="mut" style="margin:0">${todos.length ? "Nenhum perdido com essa busca." : "Nenhum cliente perdido."}</p>`;
+}
+$("pdbusca").oninput = () => desenharPerdidos();
+$("pdlista").onclick = async e => {
+  const b = e.target.closest("[data-pde],[data-pdvolta]"); if (!b) return;
+  e.preventDefault();
+  const c = clientes.find(x => x.id === (b.dataset.pde || b.dataset.pdvolta)); if (!c) return;
+  if (b.dataset.pde) return abrir(c);
+  b.disabled = true;
+  await registrar(c.id, "Contato", "O cliente voltou a entrar em contato");
+  await mover(c.id, "lead");
 };
 const MOTIVOS_CAIXA = ["Renda insuficiente para a parcela", "Restrição no CPF (Serasa / SPC)", "Comprometimento de renda acima do limite",
   "Documentação incompleta ou divergente", "Tempo de carteira ou de trabalho insuficiente", "Outro motivo"];
