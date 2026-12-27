@@ -362,7 +362,6 @@
       <label style="margin-top:10px">Senha</label><input id="lsenha" type="password" autocomplete="current-password">
       <div class="bar" style="margin-top:12px">
         <button class="pri" id="entrar">Entrar</button>
-        <button id="criar">Criar conta</button>
       </div>
     </div>
   </section>
@@ -2875,7 +2874,7 @@ $("entrar").onclick = () => acao(async () => {
   const { error } = await sb.auth.signInWithPassword(cred());
   error ? msg(traduz(error.message), true) : (msg(""), sessao());
 });
-$("criar").onclick = () => acao(async () => {
+if ($("criar")) $("criar").onclick = () => acao(async () => {
   msg("Criando conta...");
   // O link do e-mail volta para esta página (precisa estar em Authentication > URL Configuration no Supabase).
   const opts = location.protocol.startsWith("http") ? { options: { emailRedirectTo: location.origin + location.pathname } } : {};
