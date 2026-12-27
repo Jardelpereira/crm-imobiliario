@@ -46,7 +46,7 @@
   .gal figcaption{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:4px}
   .gal figcaption button{padding:2px 8px;font-size:12px}
   .kanban{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}
-  .col{flex:0 0 250px;background:rgba(255,255,255,.55);border:1px solid var(--bd);border-radius:12px;padding:0 8px 8px;min-height:140px}
+  .col{flex:none;width:250px;min-width:0;background:rgba(255,255,255,.55);border:1px solid var(--bd);border-radius:12px;padding:0 8px 8px;min-height:140px}
   .col.over{outline:2px dashed var(--cor,var(--pri));outline-offset:-2px}
   .col h4{margin:0 -8px 0;padding:9px 22px 9px 12px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:6px;color:#fff;background:var(--cor,var(--pri));
     border-radius:12px 0 0 0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
@@ -64,10 +64,10 @@
   .kc .selos{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}
   .selo{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;background:var(--bg);color:var(--mut);border:1px solid var(--bd);white-space:nowrap}
   .selo.ok{background:#e8f4ee;color:var(--ok);border-color:#bfe0cd}
-  .selo.aviso{background:#fff4e0;color:#a35f00;border-color:#f3d39a}
+  .selo.atencao{background:#fff4e0;color:#a35f00;border-color:#f3d39a}
   .selo.ruim{background:#fdecec;color:var(--bad);border-color:#f2c2c2}
   .kc .kp{display:flex;gap:6px;align-items:center;margin-top:7px}
-  .kc .kp select{flex:1;width:auto;min-width:0;padding:4px 6px;font-size:12px;color:var(--mut)}
+  .kc .kp select{flex:1 1 0;width:0;min-width:0;padding:4px 6px;font-size:12px;color:var(--mut)}
   .kc .kp button{padding:4px 8px;font-size:12px}
   .funtopo{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 10px;font-size:13px}
   .funtopo b{font-size:15px}
@@ -881,7 +881,7 @@ function seloAtiv(c) {
   if (["fechado", "perdido"].includes(c.status)) return "";
   if (faltaV7) return "";
   const a = proxAtiv(c);
-  if (!a) return `<span class="selo aviso" title="Nenhum compromisso agendado para este cliente">⚠ Sem próxima ação</span>`;
+  if (!a) return `<span class="selo atencao" title="Nenhum compromisso agendado para este cliente">⚠ Sem próxima ação</span>`;
   const d = new Date(a.quando), hoje = new Date().toDateString() === d.toDateString();
   const quando = hoje ? "hoje " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
   return `<span class="selo ${a.atrasado ? "ruim" : "ok"}" title="${a.atrasado ? "Compromisso atrasado" : "Próximo compromisso"}">${a.atrasado ? "Atrasado: " : ""}${TIPOS_AG[a.tipo] || "📌 Compromisso"} ${quando}</span>`;
@@ -891,7 +891,7 @@ function seloDias(c) {
   const desde = entrouEtapa[c.id] || (c.status === "lead" ? c.criado_em : null);
   if (!desde) return "";
   const n = diasDesde(desde);
-  return `<span class="selo ${n > 14 ? "ruim" : n > 7 ? "aviso" : ""}" title="Tempo nesta etapa">⏳ ${n === 0 ? "entrou hoje" : n === 1 ? "há 1 dia" : `há ${n} dias`}</span>`;
+  return `<span class="selo ${n > 14 ? "ruim" : n > 7 ? "atencao" : ""}" title="Tempo nesta etapa">⏳ ${n === 0 ? "entrou hoje" : n === 1 ? "há 1 dia" : `há ${n} dias`}</span>`;
 }
 const cartaoFunil = c => `
         <div class="kc" draggable="true" data-id="${c.id}" style="--cor:${CORES[c.status]}">
@@ -920,7 +920,7 @@ function desenhar() {
     const abertos = itens.filter(c => !["fechado", "perdido", "reavaliacao"].includes(c.status));
     const nFec = itens.filter(c => c.status === "fechado").length, nPer = itens.filter(c => c.status === "perdido").length;
     $("funtopo").innerHTML = `<span><b>${dinheiro(abertos.reduce((t, c) => t + valorCli(c), 0))}</b> em ${abertos.length} negócio${abertos.length === 1 ? "" : "s"} em andamento
-      ${faltaV7 ? "" : `· <span class="selo ruim">${plural(abertos.filter(c => proxAtiv(c)?.atrasado).length, "atrasado")}</span> <span class="selo aviso">${abertos.filter(c => !proxAtiv(c)).length} sem próxima ação</span>`}</span>
+      ${faltaV7 ? "" : `· <span class="selo ruim">${plural(abertos.filter(c => proxAtiv(c)?.atrasado).length, "atrasado")}</span> <span class="selo atencao">${abertos.filter(c => !proxAtiv(c)).length} sem próxima ação</span>`}</span>
       <button type="button" id="bencerr">${encerrados ? "Esconder" : "Mostrar"} chaves entregues (${nFec}) e perdidos (${nPer})</button>`;
     $("funil").innerHTML = cols.map(k => {
       const col = itens.filter(c => c.status === k), tot = col.reduce((t, c) => t + valorCli(c), 0);
