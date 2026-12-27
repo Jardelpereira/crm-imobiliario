@@ -239,7 +239,7 @@ async function iniciar() {
   const eq = await sb.rpc("equipe_de", { u: corretor });
   const equipe = eq.data?.length ? eq.data.map(x => typeof x === "string" ? x : Object.values(x)[0]) : [corretor];
   const [pf, im] = await Promise.all([
-    sb.from("perfil").select("*").eq("user_id", corretor).maybeSingle(),
+    sb.from("perfil").select("user_id,nome,creci,whatsapp,cidade,bio,foto").eq("user_id", corretor).maybeSingle(),
     sb.from("imoveis").select("*").in("user_id", equipe).eq("publicado", true)
       .order("destaque", { ascending: false }).order("criado_em", { ascending: false })
   ]);
