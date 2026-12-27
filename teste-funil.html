@@ -194,6 +194,7 @@
   .match .minfo small{display:block;margin-top:2px}
   @media (max-width:700px){.match{grid-template-columns:64px 1fr}.match .mfoto{width:64px;height:52px}.match .bar{grid-column:1/-1}}
   #novidades{border-left:5px solid var(--acc)}
+  .receber [data-recebi]{grid-column:2;justify-self:end;padding:4px 12px}
   .receber{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
   .receber:last-child{border-bottom:none}.receber .cont{grid-column:1/-1}
   .meta{height:12px;border-radius:6px;background:var(--bd);overflow:hidden;margin:6px 0}.meta i{display:block;height:100%;background:var(--ok);border-radius:6px}
@@ -756,7 +757,7 @@
       <div><label>Forma de pagamento</label><select name="forma_pagamento"><option>Financiamento – Minha Casa Minha Vida</option><option>Financiamento bancário</option><option>À vista</option><option>Consórcio</option><option>Permuta</option><option>Outro</option></select></div>
       <div><label>Recebimento da comissão</label><select name="pagamento_status"><option value="pendente">A receber</option><option value="parcial">Recebida em parte</option><option value="recebido">Recebida</option></select></div>
       <div><label>Valor já recebido (R$)</label><input name="valor_recebido" type="number" min="0" step="50"></div>
-      <div><label>Data do recebimento</label><input name="data_recebimento" type="date"></div>
+      <div><label>Data em que você recebeu</label><input name="data_recebimento" type="date"></div>
     </div>
     <div class="etapa" style="margin:12px 0 0" id="vcalc"></div>
     <label class="chk2" style="margin-top:10px"><input type="checkbox" name="marcar_vendido" checked> Marcar o imóvel do portfólio como vendido</label>
@@ -853,7 +854,7 @@
       {id:"a5",cliente_id:"c09",tipo:"reuniao",quando:d(-4),feito:true},
       {id:"a6",cliente_id:"c04",tipo:"visita",quando:d(-3),feito:true,comparecimento:"faltou"}
     ],
-    imoveis:[], perfil:[], propostas:[], vendas:[], gastos:[], equipes:[]
+    imoveis:[], perfil:[], propostas:[], vendas:[{id:"v1",user_id:"u1",cliente_id:"c11",cliente_nome:"Karen Ribeiro",imovel_desc:"Casa 2 quartos",data_venda:d(-12).slice(0,10),valor_venda:220000,comissao_pct:5,divisao_pct:100,forma_pagamento:"Financiamento Caixa",pagamento_status:"recebido",valor_recebido:11000,data_recebimento:d(-2).slice(0,10),obs:null},{id:"v2",user_id:"u1",cliente_id:"c10",cliente_nome:"João Pedro Melo",imovel_desc:"Apartamento",data_venda:d(-5).slice(0,10),valor_venda:245000,comissao_pct:5,divisao_pct:100,forma_pagamento:"Financiamento Caixa",pagamento_status:"pendente",valor_recebido:0,data_recebimento:null,obs:null}], gastos:[], equipes:[]
   };
   function q(t){ let rows=(db[t]||[]).slice(), op=null, patch=null, single=false;
     const b={ select(){return b}, order(){return b}, limit(n){rows=rows.slice(0,n);return b},
@@ -2087,7 +2088,13 @@ function cardsCliente(c) {
     <div><span>Valor do imóvel</span><b>${v ? dinheiro(v) : "—"}</b><small>${c.renda ? "Renda do cliente: " + dinheiro(c.renda) : "&nbsp;"}</small></div>
     ${cardParcela(c)}
     <div class="sit ${c.status}"><span>Situação atual</span><b>${STATUS[c.status]}</b>
-      <small>${c.status === "reavaliacao" ? (c.reavaliar_em ? "Reavaliar em " + dataCurta(c.reavaliar_em) : "Fora da esteira") : c.status === "perdido" ? "Fora da esteira" : `Etapa ${n + 1} de ${FLUXO.length}`}</small></div>`;
+      <small>${c.status === "reavaliacao" ? (c.reavaliar_em ? "Reavaliar em " + dataCurta(c.reavaliar_em) : "Fora da esteira") : c.status === "perdido" ? "Fora da esteira" : `Etapa ${n + 1} de ${FLUXO.length}`}</small></div>`
+    + vendas.filter(x => x.cliente_id === c.id).map(x => {
+      const t = trajetoria(x);
+      return `<div class="sit fechado" style="grid-column:1/-1"><span>Trajetória do cliente</span>
+        <b>${t != null ? diasTxt(t) + " do cadastro ao recebimento" : x.pagamento_status === "recebido" ? "Comissão recebida, falta informar a data" : "Comissão ainda não recebida"}</b>
+        <small>Cadastro ${new Date(c.criado_em).toLocaleDateString("pt-BR")} → venda ${dataCurta(x.data_venda)}${x.data_recebimento && x.pagamento_status === "recebido" ? " → recebido " + dataCurta(x.data_recebimento) : ""}</small></div>`;
+    }).join("");
 }
 
 // Prazo para o cliente entregar os documentos (mostrado no bloco Documentos e na mensagem de lembrete).
@@ -2230,8 +2237,14 @@ const aReceber = v => Math.max(0, minha(v) - recebido(v));
 // Prazo para receber a comissão: 30 dias a partir da data da venda.
 const PRAZO_COMISSAO = 30;
 const previsao = v => { const d = new Date(v.data_venda + "T12:00"); d.setDate(d.getDate() + PRAZO_COMISSAO); return d; };
+// Trajetória: do cadastro do cliente até o dia em que a comissão foi recebida.
+const cliVenda = v => clientes.find(x => x.id === v.cliente_id);
+const trajetoria = v => { const c = cliVenda(v); return c && v.pagamento_status === "recebido" && v.data_recebimento ? Math.max(0, Math.round((new Date(v.data_recebimento + "T12:00") - new Date(c.criado_em)) / 864e5)) : null; };
+const diasTxt = n => n === 1 ? "1 dia" : `${n} dias`;
 function contador(v) {
-  if (v.pagamento_status === "recebido") return '<span class="pg recebido">Recebida ✓</span>';
+  if (v.pagamento_status === "recebido") return `<span class="pg recebido">Recebida ✓${v.data_recebimento ? " em " + dataCurta(v.data_recebimento) : ""}</span>`
+    + (trajetoria(v) != null ? `<br><small class="mut" title="Do cadastro do cliente até o recebimento">trajetória de ${diasTxt(trajetoria(v))}</small>`
+      : !v.data_recebimento ? '<br><small class="mut">sem data do recebimento</small>' : "");
   const prev = previsao(v), passados = Math.floor((Date.now() - new Date(v.data_venda + "T12:00")) / 864e5);
   const faltam = Math.ceil((prev - Date.now()) / 864e5), pct = Math.min(100, Math.max(0, passados / PRAZO_COMISSAO * 100));
   const txt = faltam < 0 ? `Atrasada há ${-faltam} dia${faltam < -1 ? "s" : ""}` : faltam === 0 ? "Vence hoje" : `Faltam ${faltam} dia${faltam > 1 ? "s" : ""}`;
@@ -2246,7 +2259,7 @@ function desenharReceber() {
       <span><strong>${din(total)}</strong>${atras ? ` <span class="alerta">· ${atras} atrasada${atras > 1 ? "s" : ""}</span>` : ""}</span></div>`
     + (pend.length ? pend.map(v => `<div class="receber">
         <span><strong>${esc(nomeVenda(v))}</strong> <small class="mut">· ${esc(imovelVenda(v))} · venda em ${dataCurta(v.data_venda)}</small></span>
-        <strong>${din(aReceber(v))}</strong>${contador(v)}</div>`).join("")
+        <strong>${din(aReceber(v))}</strong>${contador(v)}<button type="button" class="pri" data-recebi="${v.id}" title="Marcar a comissão como recebida e informar a data">Recebi</button></div>`).join("")
       : '<p class="mut" style="margin:0">Nenhuma comissão pendente. 🎉</p>');
 }
 const pctPadrao = () => perfil?.comissao_padrao ?? 5;
@@ -2278,6 +2291,7 @@ function desenharVendas() {
   $("vcorretor").classList.toggle("hide", equipeIds.length < 2);
   const lista = vendasFiltradas(), soma = f => lista.reduce((t, v) => t + f(v), 0);
   const vgv = soma(v => Number(v.valor_venda)), com = soma(minha);
+  const trajs = lista.map(trajetoria).filter(n => n != null);
   const ciclos = lista.map(v => { const c = clientes.find(x => x.id === v.cliente_id); return c ? (new Date(v.data_venda + "T12:00") - new Date(c.criado_em)) / 864e5 : null; })
     .filter(x => x != null && x >= 0);
   const sem = clientes.filter(c => c.status === "fechado" && !vendas.some(v => v.cliente_id === c.id));
@@ -2293,7 +2307,8 @@ function desenharVendas() {
     [din(soma(recebido)), "comissão recebida"],
     [din(soma(aReceber)), "comissão a receber"],
     [lista.length ? dinheiro(Math.round(vgv / lista.length)) : "—", "valor médio por venda"],
-    [ciclos.length ? Math.round(ciclos.reduce((a, b) => a + b, 0) / ciclos.length) + " dias" : "—", "do cadastro até a venda (média)"]
+    [ciclos.length ? Math.round(ciclos.reduce((a, b) => a + b, 0) / ciclos.length) + " dias" : "—", "do cadastro até a venda (média)"],
+    [trajs.length ? diasTxt(Math.round(trajs.reduce((a, b) => a + b, 0) / trajs.length)) : "—", "do cadastro até receber (média)"]
   ].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
 
   // Gráfico: sua comissão nos últimos 12 meses (não depende do filtro).
@@ -2339,6 +2354,12 @@ function desenharVendas() {
     + "</tbody>";
 }
 $("vano").onchange = $("vmes").onchange = $("vcorretor").onchange = desenhar;
+$("vreceber").onclick = e => {
+  const b = e.target.closest("[data-recebi]"); if (!b) return;
+  const v = vendas.find(x => x.id === b.dataset.recebi); if (!v) return;
+  abrirVenda({ ...v, pagamento_status: "recebido", data_recebimento: v.data_recebimento || isoLocal(new Date()) });
+  $("vform").data_recebimento.focus();
+};
 $("vtab").onclick = async e => {
   const b = e.target.closest("[data-vedit],[data-vdel],[data-vcli]"); if (!b) return;
   e.preventDefault();
@@ -2375,6 +2396,7 @@ $("vform").cliente_id.onchange = e => {
   calcVenda();
 };
 $("vform").imovel_id.onchange = e => { const i = imoveis.find(x => x.id === e.target.value); if (i?.preco) $("vform").valor_venda.value = i.preco; calcVenda(); };
+$("vform").pagamento_status.onchange = e => { const f = $("vform"); if (e.target.value !== "pendente" && !f.data_recebimento.value) f.data_recebimento.value = isoLocal(new Date()); };
 $("vcancel").onclick = () => $("vdlg").close();
 $("vform").onsubmit = async e => {
   e.preventDefault();
@@ -2430,9 +2452,9 @@ $("vimportar").onclick = async () => {
 // Planilha (CSV) das vendas do período, abre no Excel / Google Planilhas.
 $("vexportar").onclick = () => {
   const num = n => Number(n || 0).toFixed(2).replace(".", ",");
-  const cab = ["Data", "Cliente", "Imóvel", "Forma de pagamento", "Valor da venda", "Comissão %", "Comissão total", "Sua parte %", "Sua comissão", "Recebimento", "Valor recebido", "Data do recebimento", "Observações"];
+  const cab = ["Data", "Cliente", "Imóvel", "Forma de pagamento", "Valor da venda", "Comissão %", "Comissão total", "Sua parte %", "Sua comissão", "Recebimento", "Valor recebido", "Data do recebimento", "Dias do cadastro ao recebimento", "Observações"];
   const linhas = vendasFiltradas().map(v => [dataCurta(v.data_venda), nomeVenda(v), imovelVenda(v), v.forma_pagamento || "", num(v.valor_venda), num(v.comissao_pct),
-    num(comTotal(v)), num(v.divisao_pct), num(minha(v)), PG[v.pagamento_status], num(recebido(v)), dataCurta(v.data_recebimento), v.obs || ""]);
+    num(comTotal(v)), num(v.divisao_pct), num(minha(v)), PG[v.pagamento_status], num(recebido(v)), dataCurta(v.data_recebimento), trajetoria(v) ?? "", v.obs || ""]);
   if (!linhas.length) return msg("Nenhuma venda no período escolhido para exportar.");
   const csv = "﻿" + [cab, ...linhas].map(l => l.map(x => `"${String(x).replace(/"/g, '""')}"`).join(";")).join("\r\n");
   const a = document.createElement("a");
