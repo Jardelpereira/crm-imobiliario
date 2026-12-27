@@ -2866,8 +2866,8 @@ const traduz = m =>
   /rate limit/i.test(m) ? "Muitas tentativas. Aguarde alguns minutos." : m;
 // Desativa os botões durante a requisição para evitar cliques duplos.
 async function acao(fn) {
-  $("entrar").disabled = $("criar").disabled = true;
-  try { await fn(); } finally { $("entrar").disabled = $("criar").disabled = false; }
+  for (const id of ["entrar", "criar"]) if ($(id)) $(id).disabled = true;
+  try { await fn(); } finally { for (const id of ["entrar", "criar"]) if ($(id)) $(id).disabled = false; }
 }
 $("entrar").onclick = () => acao(async () => {
   msg("Entrando...");
