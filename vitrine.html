@@ -370,13 +370,9 @@ else if (!corretor) falha("Link incompleto. Peça ao corretor o link do site de 
 else iniciar();
 </script>
 <script>
-// Carrega a biblioteca do Supabase tentando várias fontes, depois inicia a página.
+// Carrega a biblioteca do Supabase (cópia própria em vendor/), depois inicia a página.
 (function () {
-  const fontes = [
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js",
-    "https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.4/umd/supabase.min.js",
-    "https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"
-  ];
+  const fontes = ["vendor/supabase.js"]; // cópia própria da versão 2.45.4 (conferida com o npm), sem depender de sites de fora
   function iniciar() {
     const el = document.createElement("script");
     el.textContent = document.getElementById("main").textContent;

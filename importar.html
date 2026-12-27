@@ -128,11 +128,7 @@ $("importar").onclick = async () => {
 </script>
 <script>
 (function () {
-  const fontes = [
-    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js",
-    "https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.45.4/umd/supabase.min.js",
-    "https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"
-  ];
+  const fontes = ["vendor/supabase.js"]; // cópia própria da versão 2.45.4 (conferida com o npm), sem depender de sites de fora
   function iniciar() { const el = document.createElement("script"); el.textContent = document.getElementById("main").textContent; document.body.appendChild(el); }
   function tentar(i) {
     if (i >= fontes.length) { document.getElementById("estado").textContent = "Não consegui carregar a biblioteca do Supabase. Desative o bloqueador de anúncios e recarregue."; return; }
