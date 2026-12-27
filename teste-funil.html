@@ -78,8 +78,10 @@
   #soltar div{min-width:190px;padding:14px 16px;border-radius:10px;text-align:center;font-weight:700;border:2px dashed currentColor}
   #soltar .ganho{color:var(--ok);background:#e8f4ee}#soltar .perda{color:var(--bad);background:#fdecec}
   #soltar div.over{filter:brightness(.93);border-style:solid}
-  body.modo-funil{background:#08151f radial-gradient(1200px 600px at 85% -10%,rgba(47,159,208,.35),transparent 60%) fixed,
-    radial-gradient(900px 500px at -10% 110%,rgba(34,169,154,.30),transparent 60%) fixed;color:#e8f1f5}
+  body.modo-funil{background-color:#08151f;background-image:radial-gradient(1200px 600px at 85% -10%,rgba(47,159,208,.35),transparent 60%),
+    radial-gradient(900px 500px at -10% 110%,rgba(34,169,154,.30),transparent 60%);background-attachment:fixed;color:#e8f1f5}
+  body.modo-funil .kc,body.modo-funil .kc button,body.modo-funil .kc select{color:var(--tx)}
+  body.modo-funil .kc .kp select{color:var(--mut)}
   body.modo-funil::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
     background-image:linear-gradient(rgba(120,200,230,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,200,230,.07) 1px,transparent 1px);background-size:32px 32px}
   body.modo-funil main,body.modo-funil header{position:relative;z-index:1}
