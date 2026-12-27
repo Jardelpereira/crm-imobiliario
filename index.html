@@ -388,7 +388,7 @@
     </div>
     <div class="bar" id="topo">
       <input id="busca" placeholder="Buscar por nome, telefone ou interesse">
-      <select id="fstatus"><option value="">Todas as etapas</option></select>
+      <select id="fstatus"><option value="">Todas as etapas</option><option value="@ativos">Clientes ativos</option><option value="@semcontato">Sem contato há 7+ dias</option><option value="@fin">Em documentação / financiamento</option></select>
       <select id="ordem"><option value="">Mais recentes</option><option value="contato">Sem contato há mais tempo</option></select>
       <button id="vlista">Lista</button><button id="vfunil">Funil</button>
       <button id="bfotos">📷 Fotos das fichas</button>
@@ -964,10 +964,14 @@ async function carregar() {
   desenhar();
 }
 
+const FASE_FIN = ["documentacao", "negociacao", "vistoria", "aprovado", "subsidio", "contrato"];
 function filtrados() {
   const q = $("busca").value.toLowerCase(), st = $("fstatus").value;
+  const grupo = { "@ativos": c => !["fechado", "perdido", "reavaliacao"].includes(c.status),
+    "@semcontato": c => !["fechado", "perdido", "reavaliacao"].includes(c.status) && (!resumo[c.id] || diasDesde(resumo[c.id].ultimo) > 7),
+    "@fin": c => FASE_FIN.includes(c.status) }[st];
   const itens = clientes.filter(c =>
-    (st ? c.status === st : !["reavaliacao", "perdido"].includes(c.status)) && // perdidos ficam só na aba Perdidos // em reavaliação só aparece na aba Reavaliação (ou escolhendo essa etapa no filtro)
+    (grupo ? grupo(c) : st ? c.status === st : !["reavaliacao", "perdido"].includes(c.status)) && // perdidos ficam só na aba Perdidos // em reavaliação só aparece na aba Reavaliação (ou escolhendo essa etapa no filtro)
     [c.nome, c.telefone, c.interesse, c.email, c.cpf].join(" ").toLowerCase().includes(q));
   if ($("ordem").value === "contato") {
     const t = c => resumo[c.id] ? new Date(resumo[c.id].ultimo).getTime() : 0; // nunca contatado vem primeiro
@@ -1377,7 +1381,11 @@ addEventListener("popstate", e => {
 });
 $("nvoltar").onclick = voltar;
 $("nhome").onclick = () => irRaiz("inicio");
-for (const b of document.querySelectorAll("#menu [data-nav]")) b.onclick = () => irRaiz(b.dataset.nav);
+for (const b of document.querySelectorAll("#menu [data-nav]")) b.onclick = () => {
+  if (b.dataset.nav === "clientes") { $("fstatus").value = ""; $("ordem").value = ""; }
+  if (b.dataset.nav === "portfolio") $("pfiltro").value = "";
+  irRaiz(b.dataset.nav);
+};
 $("marca").onclick = e => { e.preventDefault(); if ($("menu").classList.contains("hide")) return; irRaiz("inicio"); };
 history.replaceState(null, "");
 
@@ -1614,15 +1622,15 @@ function desenharInicio() {
   const ativos = clientes.filter(c => !["fechado", "perdido", "reavaliacao"].includes(c.status));
   const t = c => resumo[c.id] ? new Date(resumo[c.id].ultimo).getTime() : 0;
   const pend = ativos.filter(c => !resumo[c.id] || diasDesde(resumo[c.id].ultimo) > 7).sort((a, b) => t(a) - t(b));
-  const fin = clientes.filter(c => ["documentacao", "negociacao", "vistoria", "aprovado", "subsidio", "contrato"].includes(c.status)).length;
+  const fin = clientes.filter(c => FASE_FIN.includes(c.status)).length;
   $("ola").textContent = `Olá${perfil?.nome ? ", " + perfil.nome.split(" ")[0] : ""}!`;
   $("kpis").innerHTML = [
     [agenda.filter(a => !a.feito && new Date(a.quando) < diaSeguinte(0)).length, "compromissos hoje / atrasados", "agenda"],
-    [ativos.length, "clientes ativos", "clientes"],
-    [pend.length, "sem contato há 7+ dias", "contato"],
-    [fin, "em documentação / financiamento", "clientes"],
-    [clientes.filter(c => c.status === "fechado").length, "vendas concluídas", "clientes"],
-    [imoveis.filter(i => i.status === "disponivel").length, "imóveis disponíveis", "portfolio"],
+    [ativos.length, "clientes ativos", "f:@ativos"],
+    [pend.length, "sem contato há 7+ dias", "f:@semcontato"],
+    [fin, "em documentação / financiamento", "f:@fin"],
+    [clientes.filter(c => c.status === "fechado").length, "vendas concluídas", "f:fechado"],
+    [imoveis.filter(i => i.status === "disponivel").length, "imóveis disponíveis", "p:disponivel"],
     ...(vendas.some(v => v.pagamento_status !== "recebido") ? [[din(vendas.reduce((t, v) => t + aReceber(v), 0)), "comissões a receber", "vendas"]] : []),
     ...(clientes.some(c => c.status === "reavaliacao") ? [[clientes.filter(c => c.status === "reavaliacao" && prontoReav(c)).length, "prontos para reavaliar", "reavaliacao"]] : []),
     ...(!faltaV12 && gastos.length ? [[din(liquidoDoMes(chaveMes(new Date()))), "líquido do mês", "gastos"]] : [])
@@ -1669,6 +1677,12 @@ document.addEventListener("click", e => {
   if (a === "novoimovel") abrirImovel(null);
   if (a === "share") compartilharSite();
   if (a === "contato") { $("ordem").value = "contato"; irRaiz("clientes"); }
+  // Cartões de resumo do Início: abrem a lista já filtrada.
+  if (a.startsWith("f:")) {
+    $("busca").value = ""; $("fstatus").value = a.slice(2); $("ordem").value = a === "f:@semcontato" ? "contato" : "";
+    visao = "lista"; localStorage.setItem("visao", visao); irRaiz("clientes");
+  }
+  if (a.startsWith("p:")) { $("pfiltro").value = a.slice(2); irRaiz("portfolio"); }
   if (["clientes", "agenda", "reavaliacao", "perdidos", "portfolio", "vendas", "gastos", "perfil"].includes(a)) irRaiz(a);
   if (a === "novocomp") abrirComp({});
   if (a === "agvisita") abrirComp({ tipo: "visita", cliente_id: editId });
