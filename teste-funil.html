@@ -46,6 +46,7 @@
   .gal figcaption{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:4px}
   .gal figcaption button{padding:2px 8px;font-size:12px}
   .kanban{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}
+  #funil{margin-left:calc(50% - 50vw + 8px);margin-right:calc(50% - 50vw + 8px);padding:0 8px 10px}
   .col{flex:none;width:250px;min-width:0;background:rgba(255,255,255,.55);border:1px solid var(--bd);border-radius:12px;padding:0 8px 8px;min-height:140px}
   .col.over{outline:2px dashed var(--cor,var(--pri));outline-offset:-2px}
   .col h4{margin:0 -8px 0;padding:9px 22px 9px 12px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:6px;color:#fff;background:var(--cor,var(--pri));
@@ -66,9 +67,9 @@
   .selo.ok{background:#e8f4ee;color:var(--ok);border-color:#bfe0cd}
   .selo.atencao{background:#fff4e0;color:#a35f00;border-color:#f3d39a}
   .selo.ruim{background:#fdecec;color:var(--bad);border-color:#f2c2c2}
-  .kc .kp{display:flex;gap:6px;align-items:center;margin-top:7px}
-  .kc .kp select{flex:1 1 0;width:0;min-width:0;padding:4px 6px;font-size:12px;color:var(--mut)}
-  .kc .kp button{padding:4px 8px;font-size:12px}
+  .kc .kp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
+  .kc .kp select{flex:1 1 100%;width:100%;min-width:0;padding:4px 6px;font-size:12px;color:var(--mut)}
+  .kc .kp button{flex:1;padding:4px 8px;font-size:12px}
   .funtopo{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 10px;font-size:13px}
   .funtopo b{font-size:15px}
   #soltar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;z-index:50;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px;box-shadow:0 10px 30px rgba(43,38,32,.2)}
