@@ -65,10 +65,10 @@
   .kc .val{font-size:13px;font-weight:700;color:var(--tx);margin:2px 0 4px}
   .kc small{display:block;color:var(--mut)}
   .kc .selos{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}
-  .selo{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;background:var(--bg);color:var(--mut);border:1px solid var(--bd);white-space:nowrap}
-  .selo.ok{background:#e8f4ee;color:var(--ok);border-color:#bfe0cd}
-  .selo.atencao{background:#fff4e0;color:#a35f00;border-color:#f3d39a}
-  .selo.ruim{background:#fdecec;color:var(--bad);border-color:#f2c2c2}
+  .pill{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;background:var(--bg);color:var(--mut);border:1px solid var(--bd);white-space:nowrap}
+  .pill.ok{background:#e8f4ee;color:var(--ok);border-color:#bfe0cd}
+  .pill.atencao{background:#fff4e0;color:#a35f00;border-color:#f3d39a}
+  .pill.ruim{background:#fdecec;color:var(--bad);border-color:#f2c2c2}
   .kc .kp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
   .kc .kp select{flex:1 1 100%;width:100%;min-width:0;padding:4px 6px;font-size:12px;color:var(--mut)}
   .kc .kp button{flex:1;padding:4px 8px;font-size:12px}
@@ -78,13 +78,8 @@
   #soltar div{min-width:190px;padding:14px 16px;border-radius:10px;text-align:center;font-weight:700;border:2px dashed currentColor}
   #soltar .ganho{color:var(--ok);background:#e8f4ee}#soltar .perda{color:var(--bad);background:#fdecec}
   #soltar div.over{filter:brightness(.93);border-style:solid}
-  body.modo-funil{background-color:#08151f;background-image:radial-gradient(1200px 600px at 85% -10%,rgba(47,159,208,.35),transparent 60%),
-    radial-gradient(900px 500px at -10% 110%,rgba(34,169,154,.30),transparent 60%);background-attachment:fixed;color:#e8f1f5}
   body.modo-funil .kc,body.modo-funil .kc button,body.modo-funil .kc select{color:var(--tx)}
   body.modo-funil .kc .kp select{color:var(--mut)}
-  body.modo-funil::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
-    background-image:linear-gradient(rgba(120,200,230,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,200,230,.07) 1px,transparent 1px);background-size:32px 32px}
-  body.modo-funil main,body.modo-funil header{position:relative;z-index:1}
   body.modo-funil .funtopo{color:#cfe3ec}
   body.modo-funil .funtopo b{color:#fff;font-size:17px;letter-spacing:.2px;font-variant-numeric:tabular-nums}
   body.modo-funil #bencerr,body.modo-funil #topo button:not(.pri),body.modo-funil #topo input,body.modo-funil #topo select{background:rgba(255,255,255,.08);color:#e8f1f5;border-color:rgba(160,210,230,.25)}
@@ -281,7 +276,56 @@
   .ag,.tabv,.prop{border-radius:12px;background:var(--card)}
   .slot{background:#fffdfa}
   .grafico .b{background:var(--pri)}
+  /* Tema tecnológico (escuro, vidro e brilho azul-verde) */
+  :root{--bg:#07131c;--card:rgba(14,32,44,.78);--tx:#e6f0f4;--mut:#93adb9;--pri:#1fb38f;--acc:#f0b14a;--navy:#0b1e2a;--bd:rgba(150,205,225,.16);--ok:#3ccf8e;--bad:#ff6b6b}
+  html{background:var(--bg)}
+  body{background-color:var(--bg);background-image:radial-gradient(1200px 600px at 85% -10%,rgba(47,159,208,.30),transparent 60%),
+    radial-gradient(900px 500px at -10% 110%,rgba(34,169,154,.26),transparent 60%);background-attachment:fixed;color:var(--tx)}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+    background-image:linear-gradient(rgba(120,200,230,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(120,200,230,.06) 1px,transparent 1px);background-size:32px 32px}
+  main,header,.dicaios{position:relative;z-index:1}
+  header.topbar{background:rgba(7,19,28,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);box-shadow:0 8px 30px rgba(0,0,0,.35);position:sticky;top:0;z-index:20}
+  .marca svg{color:#5ee2bf;filter:drop-shadow(0 0 6px rgba(94,226,191,.5))}
+  #menu button:hover{background:rgba(255,255,255,.06);color:var(--tx)}
+  #menu button.on{background:rgba(31,179,143,.16);color:#5ee2bf;box-shadow:inset 0 0 0 1px rgba(94,226,191,.3)}
+  #menu a{color:var(--acc)}
+  .conta button,.btn-ghost{background:rgba(255,255,255,.06);color:var(--tx);border-color:var(--bd)}
+  input,select,textarea{background:rgba(255,255,255,.05);color:var(--tx);border-color:var(--bd)}
+  input::placeholder,textarea::placeholder{color:#6f8c99}
+  option,optgroup{background:#0f2430;color:var(--tx)}
+  input:focus,select:focus,textarea:focus{outline:2px solid rgba(94,226,191,.35);border-color:#5ee2bf}
+  input[type=date],input[type=datetime-local],input[type=time]{color-scheme:dark}
+  button{background:rgba(255,255,255,.05);color:var(--tx);border-color:var(--bd)}
+  button:hover{border-color:rgba(150,205,225,.35)}
+  button.pri{background:linear-gradient(135deg,#1fb38f,#1a8fb8);border-color:transparent;color:#fff;box-shadow:0 0 18px rgba(31,179,143,.35)}
+  button.bad{color:var(--bad)}
+  .card,.im,.login,.ag,.tabv,.prop{background:var(--card);border-color:var(--bd);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .im:hover{box-shadow:0 0 0 1px rgba(94,226,191,.35),0 14px 34px rgba(0,0,0,.45)}
+  .login-card{background:transparent}
+  dialog{background:#0f2430;border-color:var(--bd);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  dialog::backdrop{background:rgba(2,8,12,.7);backdrop-filter:blur(3px)}
+  .etapa,.cards3 > div{background:rgba(255,255,255,.04)}
+  .slot{background:rgba(255,255,255,.03);border-color:rgba(150,205,225,.25)}
+  .dicaios{background:rgba(240,177,74,.10)}
+  .match .mfoto{background-color:#16303d}
+  .kpis div{background:rgba(255,255,255,.04);border-color:var(--bd)}
+  .kpis b{color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(94,226,191,.35)}
+  .hero{color:var(--tx);border-color:var(--bd);box-shadow:0 10px 30px rgba(0,0,0,.35);
+    background:linear-gradient(90deg,rgba(7,19,28,.96) 0%,rgba(7,19,28,.82) 44%,rgba(7,19,28,.15) 80%),url("https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1600&q=70&auto=format&fit=crop") center/cover}
+  .hero p{color:var(--mut)}
+  #nav{background:transparent}
+  .tag{border-color:var(--bd)}
+  a{color:#5ee2bf}
+  table th{color:var(--mut)}
+  /* Cartões do funil continuam claros */
+  .kc{--tx:#2b2620;--mut:#75695d;--bd:#ece3d6;--card:#fff;--bg:#faf6f0;--pri:#2f7a64;--ok:#1e7f4f;--bad:#c62828;background:#fff;color:var(--tx)}
+  .kc button,.kc select{background:#fff;color:var(--tx);border-color:var(--bd)}
+  .kc option{background:#fff;color:#2b2620}
+  #funtopo .pill.ruim{background:rgba(255,107,107,.14);color:#ff9a9a;border-color:rgba(255,107,107,.35)}
+  #funtopo .pill.atencao{background:rgba(240,177,74,.14);color:#f6c877;border-color:rgba(240,177,74,.35)}
   @media print{
+    body::before{display:none}
+    body{background-image:none!important}
     :root{--bg:#fff;--card:#fff;--tx:#000;--mut:#555;--bd:#ccc}
     body{background:#fff}
     body *{visibility:hidden}
@@ -908,17 +952,17 @@ function seloAtiv(c) {
   if (["fechado", "perdido"].includes(c.status)) return "";
   if (faltaV7) return "";
   const a = proxAtiv(c);
-  if (!a) return `<span class="selo atencao" title="Nenhum compromisso agendado para este cliente">⚠ Sem próxima ação</span>`;
+  if (!a) return `<span class="pill atencao" title="Nenhum compromisso agendado para este cliente">⚠ Sem próxima ação</span>`;
   const d = new Date(a.quando), hoje = new Date().toDateString() === d.toDateString();
   const quando = hoje ? "hoje " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
-  return `<span class="selo ${a.atrasado ? "ruim" : "ok"}" title="${a.atrasado ? "Compromisso atrasado" : "Próximo compromisso"}">${a.atrasado ? "Atrasado: " : ""}${TIPOS_AG[a.tipo] || "📌 Compromisso"} ${quando}</span>`;
+  return `<span class="pill ${a.atrasado ? "ruim" : "ok"}" title="${a.atrasado ? "Compromisso atrasado" : "Próximo compromisso"}">${a.atrasado ? "Atrasado: " : ""}${TIPOS_AG[a.tipo] || "📌 Compromisso"} ${quando}</span>`;
 }
 function seloDias(c) {
   if (["fechado", "perdido"].includes(c.status)) return "";
   const desde = entrouEtapa[c.id] || (c.status === "lead" ? c.criado_em : null);
   if (!desde) return "";
   const n = diasDesde(desde);
-  return `<span class="selo ${n > 14 ? "ruim" : n > 7 ? "atencao" : ""}" title="Tempo nesta etapa">⏳ ${n === 0 ? "entrou hoje" : n === 1 ? "há 1 dia" : `há ${n} dias`}</span>`;
+  return `<span class="pill ${n > 14 ? "ruim" : n > 7 ? "atencao" : ""}" title="Tempo nesta etapa">⏳ ${n === 0 ? "entrou hoje" : n === 1 ? "há 1 dia" : `há ${n} dias`}</span>`;
 }
 const cartaoFunil = c => `
         <div class="kc" draggable="true" data-id="${c.id}" style="--cor:${CORES[c.status]}">
@@ -948,7 +992,7 @@ function desenhar() {
     const abertos = itens.filter(c => !["fechado", "perdido", "reavaliacao"].includes(c.status));
     const nFec = itens.filter(c => c.status === "fechado").length, nPer = itens.filter(c => c.status === "perdido").length;
     $("funtopo").innerHTML = `<span><b>${dinheiro(abertos.reduce((t, c) => t + valorCli(c), 0))}</b> em ${abertos.length} negócio${abertos.length === 1 ? "" : "s"} em andamento
-      ${faltaV7 ? "" : `· <span class="selo ruim">${plural(abertos.filter(c => proxAtiv(c)?.atrasado).length, "atrasado")}</span> <span class="selo atencao">${abertos.filter(c => !proxAtiv(c)).length} sem próxima ação</span>`}</span>
+      ${faltaV7 ? "" : `· <span class="pill ruim">${plural(abertos.filter(c => proxAtiv(c)?.atrasado).length, "atrasado")}</span> <span class="pill atencao">${abertos.filter(c => !proxAtiv(c)).length} sem próxima ação</span>`}</span>
       <button type="button" id="bencerr">${encerrados ? "Esconder" : "Mostrar"} chaves entregues (${nFec}) e perdidos (${nPer})</button>`;
     $("funil").innerHTML = cols.map(k => {
       const col = itens.filter(c => c.status === k), tot = col.reduce((t, c) => t + valorCli(c), 0);
