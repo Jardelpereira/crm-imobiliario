@@ -245,7 +245,7 @@
   .rel th{color:var(--mut);font-weight:500;width:34%}
   .rel h4{margin:16px 0 6px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0 4px}
-  #vkpis{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+  #vkpis{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
   .kpis div{border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
   .kpis b{display:block;font-size:20px}
   .kpis span{font-size:12px;color:var(--mut)}
@@ -2037,10 +2037,10 @@ function cardsCliente(c) {
     <div class="sit ${c.status}"><span>Situação atual</span><b>${STATUS[c.status]}</b>
       <small>${c.status === "reavaliacao" ? (c.reavaliar_em ? "Reavaliar em " + dataCurta(c.reavaliar_em) : "Fora da esteira") : c.status === "perdido" ? "Fora da esteira" : `Etapa ${n + 1} de ${FLUXO.length}`}</small></div>`
     + vendas.filter(x => x.cliente_id === c.id).map(x => {
-      const t = trajetoria(x);
+      const t = trajetoria(x), e = vendaAteReceber(x);
       return `<div class="sit fechado" style="grid-column:1/-1"><span>Trajetória do cliente</span>
         <b>${t != null ? diasTxt(t) + " do cadastro ao recebimento" : x.pagamento_status === "recebido" ? "Comissão recebida, falta informar a data" : "Comissão ainda não recebida"}</b>
-        <small>Cadastro ${new Date(c.criado_em).toLocaleDateString("pt-BR")} → venda ${dataCurta(x.data_venda)}${x.data_recebimento && x.pagamento_status === "recebido" ? " → recebido " + dataCurta(x.data_recebimento) : ""}</small></div>`;
+        <small>Cadastro ${new Date(c.criado_em).toLocaleDateString("pt-BR")} → venda ${dataCurta(x.data_venda)}${x.data_recebimento && x.pagamento_status === "recebido" ? " → recebido " + dataCurta(x.data_recebimento) : ""}${e != null ? ` · da venda ao recebimento: ${diasTxt(e)}` : ""}</small></div>`;
     }).join("");
 }
 
@@ -2187,9 +2187,12 @@ const previsao = v => { const d = new Date(v.data_venda + "T12:00"); d.setDate(d
 // Trajetória: do cadastro do cliente até o dia em que a comissão foi recebida.
 const cliVenda = v => clientes.find(x => x.id === v.cliente_id);
 const trajetoria = v => { const c = cliVenda(v); return c && v.pagamento_status === "recebido" && v.data_recebimento ? Math.max(0, Math.round((new Date(v.data_recebimento + "T12:00") - new Date(c.criado_em)) / 864e5)) : null; };
+// Da venda concluída até o dia em que a comissão caiu na conta.
+const vendaAteReceber = v => v.pagamento_status === "recebido" && v.data_recebimento && v.data_venda ? Math.max(0, Math.round((new Date(v.data_recebimento + "T12:00") - new Date(v.data_venda + "T12:00")) / 864e5)) : null;
 const diasTxt = n => n === 1 ? "1 dia" : `${n} dias`;
 function contador(v) {
   if (v.pagamento_status === "recebido") return `<span class="pg recebido">Recebida ✓${v.data_recebimento ? " em " + dataCurta(v.data_recebimento) : ""}</span>`
+    + (vendaAteReceber(v) != null ? `<br><small class="mut" title="Da venda até o recebimento">${diasTxt(vendaAteReceber(v))} da venda ao recebimento</small>` : "")
     + (trajetoria(v) != null ? `<br><small class="mut" title="Do cadastro do cliente até o recebimento">trajetória de ${diasTxt(trajetoria(v))}</small>`
       : !v.data_recebimento ? '<br><small class="mut">sem data do recebimento</small>' : "");
   const prev = previsao(v), passados = Math.floor((Date.now() - new Date(v.data_venda + "T12:00")) / 864e5);
@@ -2238,7 +2241,7 @@ function desenharVendas() {
   $("vcorretor").classList.toggle("hide", equipeIds.length < 2);
   const lista = vendasFiltradas(), soma = f => lista.reduce((t, v) => t + f(v), 0);
   const vgv = soma(v => Number(v.valor_venda)), com = soma(minha);
-  const trajs = lista.map(trajetoria).filter(n => n != null);
+  const trajs = lista.map(trajetoria).filter(n => n != null), esperas = lista.map(vendaAteReceber).filter(n => n != null);
   const ciclos = lista.map(v => { const c = clientes.find(x => x.id === v.cliente_id); return c ? (new Date(v.data_venda + "T12:00") - new Date(c.criado_em)) / 864e5 : null; })
     .filter(x => x != null && x >= 0);
   const sem = clientes.filter(c => c.status === "fechado" && !vendas.some(v => v.cliente_id === c.id));
@@ -2255,7 +2258,8 @@ function desenharVendas() {
     [din(soma(aReceber)), "comissão a receber"],
     [lista.length ? dinheiro(Math.round(vgv / lista.length)) : "—", "valor médio por venda"],
     [ciclos.length ? Math.round(ciclos.reduce((a, b) => a + b, 0) / ciclos.length) + " dias" : "—", "do cadastro até a venda (média)"],
-    [trajs.length ? diasTxt(Math.round(trajs.reduce((a, b) => a + b, 0) / trajs.length)) : "—", "do cadastro até receber (média)"]
+    [trajs.length ? diasTxt(Math.round(trajs.reduce((a, b) => a + b, 0) / trajs.length)) : "—", "do cadastro até receber (média)"],
+    [esperas.length ? diasTxt(Math.round(esperas.reduce((a, b) => a + b, 0) / esperas.length)) : "—", "da venda até receber (média)"]
   ].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
 
   // Gráfico: sua comissão nos últimos 12 meses (não depende do filtro).
@@ -2399,9 +2403,9 @@ $("vimportar").onclick = async () => {
 // Planilha (CSV) das vendas do período, abre no Excel / Google Planilhas.
 $("vexportar").onclick = () => {
   const num = n => Number(n || 0).toFixed(2).replace(".", ",");
-  const cab = ["Data", "Cliente", "Imóvel", "Forma de pagamento", "Valor da venda", "Comissão %", "Comissão total", "Sua parte %", "Sua comissão", "Recebimento", "Valor recebido", "Data do recebimento", "Dias do cadastro ao recebimento", "Observações"];
+  const cab = ["Data", "Cliente", "Imóvel", "Forma de pagamento", "Valor da venda", "Comissão %", "Comissão total", "Sua parte %", "Sua comissão", "Recebimento", "Valor recebido", "Data do recebimento", "Dias do cadastro ao recebimento", "Dias da venda ao recebimento", "Observações"];
   const linhas = vendasFiltradas().map(v => [dataCurta(v.data_venda), nomeVenda(v), imovelVenda(v), v.forma_pagamento || "", num(v.valor_venda), num(v.comissao_pct),
-    num(comTotal(v)), num(v.divisao_pct), num(minha(v)), PG[v.pagamento_status], num(recebido(v)), dataCurta(v.data_recebimento), trajetoria(v) ?? "", v.obs || ""]);
+    num(comTotal(v)), num(v.divisao_pct), num(minha(v)), PG[v.pagamento_status], num(recebido(v)), dataCurta(v.data_recebimento), trajetoria(v) ?? "", vendaAteReceber(v) ?? "", v.obs || ""]);
   if (!linhas.length) return msg("Nenhuma venda no período escolhido para exportar.");
   const csv = "﻿" + [cab, ...linhas].map(l => l.map(x => `"${String(x).replace(/"/g, '""')}"`).join(";")).join("\r\n");
   const a = document.createElement("a");
