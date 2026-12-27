@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="CRM Imóveis">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-  :root{--bg:#faf6f0;--card:#fff;--tx:#2b2620;--mut:#75695d;--pri:#2f7a64;--bd:#ece3d6;--ok:#12805c;--bad:#c62828;--warn:#b26a00}
+  :root{--bg:#07131c;--card:rgba(14,32,44,.78);--tx:#e6f0f4;--mut:#93adb9;--pri:#1fb38f;--bd:rgba(150,205,225,.16);--ok:#3ccf8e;--bad:#ff6b6b;--warn:#f0b14a}
   *{box-sizing:border-box}
   body{margin:0;font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
   main{max-width:1100px;margin:0 auto;padding:16px}
@@ -24,7 +24,10 @@
   table{border-collapse:collapse;width:100%;font-size:13px}
   th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
   .wrap{overflow-x:auto}.mut{color:var(--mut)}.warn{color:var(--warn)}.bad{color:var(--bad)}.ok{color:var(--ok)}
-  a{color:var(--pri)}
+  a{color:#5ee2bf}
+  body{background-color:var(--bg);background-image:radial-gradient(1200px 600px at 85% -10%,rgba(47,159,208,.30),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(34,169,154,.26),transparent 60%);background-attachment:fixed}
+  .card{backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  button.pri{background:linear-gradient(135deg,#1fb38f,#1a8fb8);border-color:transparent;box-shadow:0 0 18px rgba(31,179,143,.35)}
 </style>
 </head>
 <body>
