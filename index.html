@@ -194,6 +194,7 @@
   .match .minfo small{display:block;margin-top:2px}
   @media (max-width:700px){.match{grid-template-columns:64px 1fr}.match .mfoto{width:64px;height:52px}.match .bar{grid-column:1/-1}}
   #novidades{border-left:5px solid var(--acc)}
+  .receber [data-recebi]{grid-column:2;justify-self:end;padding:4px 12px}
   .receber{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
   .receber:last-child{border-bottom:none}.receber .cont{grid-column:1/-1}
   .meta{height:12px;border-radius:6px;background:var(--bd);overflow:hidden;margin:6px 0}.meta i{display:block;height:100%;background:var(--ok);border-radius:6px}
@@ -244,6 +245,8 @@
   .rel th{color:var(--mut);font-weight:500;width:34%}
   .rel h4{margin:16px 0 6px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0 4px}
+  #vkpis,#vkpis2{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:4px}
+  .kpisrot{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 0}
   .kpis div{border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
   .kpis b{display:block;font-size:20px}
   .kpis span{font-size:12px;color:var(--mut)}
@@ -317,6 +320,21 @@
   .tag{border-color:var(--bd)}
   a{color:#5ee2bf}
   table th{color:var(--mut)}
+  /* Radar, resultado da visita e menu */
+  .radar .grupo-r{margin:6px 0 2px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .radar .grupo-r.crit{color:var(--bad)}.radar .grupo-r.risco{color:var(--acc)}
+  .radar .rl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;margin:6px 0;border:1px solid var(--bd);border-radius:10px;background:rgba(255,255,255,.03)}
+  .radar .rl.crit{border-left:4px solid var(--bad)}.radar .rl.risco{border-left:4px solid var(--acc)}
+  .radar .rl strong{cursor:pointer}.radar .rl small{display:block;color:var(--mut)}
+  .radar .rl .bar{margin:0;flex-wrap:nowrap}.radar .rl .bar button{padding:5px 9px;font-size:13px}
+  .comp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 10px}
+  .comp label{display:flex;align-items:center;gap:8px;margin:0;padding:10px;border:1px solid var(--bd);border-radius:10px;font-size:14px;color:var(--tx);cursor:pointer}
+  .comp input{width:18px;height:18px;flex:none}
+  .comp label:has(input:checked){border-color:#5ee2bf;background:rgba(94,226,191,.10)}
+  .tag.compareceu{color:var(--ok);border-color:var(--ok)}.tag.faltou,.tag.cancelou{color:var(--bad);border-color:var(--bad)}.tag.remarcou{color:var(--acc);border-color:var(--acc)}
+  .menuop{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:8px 0}
+  .menuop label{display:flex;align-items:center;gap:8px;margin:0;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;font-size:14px;color:var(--tx);cursor:pointer}
+  .menuop input{width:18px;height:18px;flex:none}
   /* Cartões do funil continuam claros */
   .kc{--tx:#2b2620;--mut:#75695d;--bd:#ece3d6;--card:#fff;--bg:#faf6f0;--pri:#2f7a64;--ok:#1e7f4f;--bad:#c62828;background:#fff;color:var(--tx)}
   .kc button,.kc select{background:#fff;color:var(--tx);border-color:var(--bd)}
@@ -342,7 +360,7 @@
     <span><b id="marcanome">CRM Imobiliário</b><small id="marcasub">Clientes e imóveis</small></span>
   </a>
   <nav id="menu" class="hide">
-    <button data-nav="inicio">Início</button><button data-nav="clientes">Clientes</button><button data-nav="reavaliacao">Reavaliação<span id="rvbadge" class="badge hide"></span></button><button data-nav="agenda">Agenda<span id="agbadge" class="badge hide"></span></button><button data-nav="portfolio">Portfólio</button><button data-nav="vendas">Minhas vendas</button><button data-nav="gastos">Gastos</button><button data-nav="perfil">Meu perfil</button>
+    <button data-nav="inicio">Início</button><button data-nav="clientes">Clientes</button><button data-nav="reavaliacao">Reavaliação<span id="rvbadge" class="badge hide"></span></button><button data-nav="perdidos">Perdidos</button><button data-nav="agenda">Agenda<span id="agbadge" class="badge hide"></span></button><button data-nav="portfolio">Portfólio</button><button data-nav="vendas">Minhas vendas</button><button data-nav="gastos">Gastos</button><button data-nav="perfil">Meu perfil</button>
     <a id="lvitrine" href="vitrine.html" target="_blank" rel="noopener">Ver meu site ↗</a>
   </nav>
   <span class="conta"><button id="instalar" class="hide btn-inst" title="Colocar um ícone do CRM na tela do celular">📲 Instalar app</button><span id="quem" class="mut"></span><button id="sair" class="hide">Sair</button></span>
@@ -373,7 +391,7 @@
     </div>
     <div class="bar" id="topo">
       <input id="busca" placeholder="Buscar por nome, telefone ou interesse">
-      <select id="fstatus"><option value="">Todas as etapas</option></select>
+      <select id="fstatus"><option value="">Todas as etapas</option><option value="@ativos">Clientes ativos</option><option value="@semcontato">Sem contato há 7+ dias</option><option value="@fin">Em documentação / financiamento</option></select>
       <select id="ordem"><option value="">Mais recentes</option><option value="contato">Sem contato há mais tempo</option></select>
       <button id="vlista">Lista</button><button id="vfunil">Funil</button>
       <button id="bfotos">📷 Fotos das fichas</button>
@@ -471,6 +489,11 @@
         <div class="secao-tit"><h3>Agenda de hoje</h3><div class="bar" style="margin:0"><button data-acao="novocomp">+ Agendar</button><button data-acao="agenda">Ver agenda</button></div></div>
         <div id="aghoje"></div>
       </div>
+      <div class="card radar" id="radarbox" style="margin-bottom:12px">
+        <div class="secao-tit"><h3>Radar: clientes esfriando</h3><span class="mut" id="radarqtd"></span></div>
+        <p class="mut" style="margin:0 0 4px;font-size:13px">Clientes parados há mais de 1 dia e sem nada marcado na agenda. Chame primeiro os críticos.</p>
+        <div id="radar"></div>
+      </div>
       <div class="kpis" id="kpis"></div>
       <div class="duas">
         <div class="card" style="margin:0">
@@ -504,7 +527,10 @@
         </div>
       </div>
       <div id="vaviso"></div>
+      <div class="kpisrot">Imóveis e vendas</div>
       <div class="kpis" id="vkpis"></div>
+      <div class="kpisrot">Comissão</div>
+      <div class="kpis" id="vkpis2"></div>
       <div class="card" id="vreceber" style="margin:12px 0 0"></div>
       <div class="duas">
         <div class="card" style="margin:0">
@@ -530,6 +556,13 @@
       <p class="mut" style="margin-top:0">Clientes sem aprovação da Caixa, ou que você colocou em espera por outro motivo. Ficam aqui até a data escolhida (30 dias por padrão) e depois voltam para "Simulação / proposta".</p>
       <div id="raviso"></div>
       <div class="card" id="rvlista"></div>
+    </section>
+
+    <section id="perdidos" class="hide">
+      <div class="secao-tit"><h2>Clientes perdidos <span class="mut" id="pdqtd" style="font-size:15px;font-weight:400"></span></h2></div>
+      <p class="mut" style="margin-top:0">Ficam aqui, fora da lista de clientes, do funil e do radar. Quando um deles voltar a falar com você, toque em "Voltou a falar comigo" e ele volta para "Primeiro contato".</p>
+      <input id="pdbusca" placeholder="Buscar por nome ou telefone" style="margin-bottom:12px">
+      <div class="card" id="pdlista"></div>
     </section>
 
     <section id="gastos" class="hide">
@@ -619,6 +652,12 @@
       <label style="margin-top:10px">Sobre você</label>
       <textarea name="bio" rows="4" placeholder="Ex.: Especialista em Minha Casa Minha Vida no DF. Cuido de tudo, da simulação à entrega das chaves."></textarea>
       <div class="bar" style="margin-top:12px"><button class="pri" type="submit">Salvar perfil</button><button type="button" id="pver">Ver meu site ↗</button></div>
+      <div class="hist" id="menubox">
+        <strong>Telas no menu</strong>
+        <p class="mut" style="margin:4px 0 0;font-size:13px">Desmarque as telas que você não usa. Início e Meu perfil ficam sempre.</p>
+        <div class="menuop" id="menuop"></div>
+        <button type="button" id="menusalvar">Salvar menu</button>
+      </div>
       <div class="hist" id="equipebox"></div>
     </form>
 
@@ -723,7 +762,7 @@
       <div><label>Forma de pagamento</label><select name="forma_pagamento"><option>Financiamento – Minha Casa Minha Vida</option><option>Financiamento bancário</option><option>À vista</option><option>Consórcio</option><option>Permuta</option><option>Outro</option></select></div>
       <div><label>Recebimento da comissão</label><select name="pagamento_status"><option value="pendente">A receber</option><option value="parcial">Recebida em parte</option><option value="recebido">Recebida</option></select></div>
       <div><label>Valor já recebido (R$)</label><input name="valor_recebido" type="number" min="0" step="50"></div>
-      <div><label>Data do recebimento</label><input name="data_recebimento" type="date"></div>
+      <div><label>Data em que você recebeu</label><input name="data_recebimento" type="date"></div>
     </div>
     <div class="etapa" style="margin:12px 0 0" id="vcalc"></div>
     <label class="chk2" style="margin-top:10px"><input type="checkbox" name="marcar_vendido" checked> Marcar o imóvel do portfólio como vendido</label>
@@ -770,6 +809,13 @@
 <dialog id="okdlg">
   <form id="okform">
     <h3 style="margin-top:0">Como foi?</h3>
+    <div class="comp">
+      <label><input type="radio" name="comparecimento" value="compareceu" checked> ✅ <span id="oklbl">Compareceu</span></label>
+      <label><input type="radio" name="comparecimento" value="faltou"> ❌ Faltou</label>
+      <label><input type="radio" name="comparecimento" value="remarcou"> 🔁 Remarcou</label>
+      <label><input type="radio" name="comparecimento" value="cancelou"> 🚫 Cancelou</label>
+    </div>
+    <label id="okmotlbl">Como foi (opcional)</label>
     <textarea name="resultado" rows="3" placeholder="Ex.: gostou do imóvel, vai juntar os documentos"></textarea>
     <div class="bar" style="margin:12px 0 0"><button class="pri" type="submit">✓ Concluir</button><button type="button" id="okcancel">Cancelar</button></div>
   </form>
@@ -861,7 +907,7 @@ const MODELOS = {
 };
 
 for (const [k, v] of Object.entries(STATUS)) {
-  $("fstatus").add(new Option(v, k));
+  if (k !== "perdido") $("fstatus").add(new Option(v, k));
   $("form").status.add(new Option(v, k));
 }
 
@@ -924,10 +970,14 @@ async function carregar() {
   desenhar();
 }
 
+const FASE_FIN = ["documentacao", "negociacao", "vistoria", "aprovado", "subsidio", "contrato"];
 function filtrados() {
   const q = $("busca").value.toLowerCase(), st = $("fstatus").value;
+  const grupo = { "@ativos": c => !["fechado", "perdido", "reavaliacao"].includes(c.status),
+    "@semcontato": c => !["fechado", "perdido", "reavaliacao"].includes(c.status) && (!resumo[c.id] || diasDesde(resumo[c.id].ultimo) > 7),
+    "@fin": c => FASE_FIN.includes(c.status) }[st];
   const itens = clientes.filter(c =>
-    (st ? c.status === st : c.status !== "reavaliacao") && // em reavaliação só aparece na aba Reavaliação (ou escolhendo essa etapa no filtro)
+    (grupo ? grupo(c) : st ? c.status === st : !["reavaliacao", "perdido"].includes(c.status)) && // perdidos ficam só na aba Perdidos // em reavaliação só aparece na aba Reavaliação (ou escolhendo essa etapa no filtro)
     [c.nome, c.telefone, c.interesse, c.email, c.cpf].join(" ").toLowerCase().includes(q));
   if ($("ordem").value === "contato") {
     const t = c => resumo[c.id] ? new Date(resumo[c.id].ultimo).getTime() : 0; // nunca contatado vem primeiro
@@ -984,15 +1034,16 @@ function desenhar() {
   if (telaAtual === "vendas") return desenharVendas();
   if (telaAtual === "gastos") return desenharGastos();
   if (telaAtual === "reavaliacao") return desenharReavaliacao();
+  if (telaAtual === "perdidos") return desenharPerdidos();
   if (telaAtual === "cliente") { propostasCliente(); matchCliente(); return agendaCliente(); }
   const itens = filtrados();
   if (visao === "funil") {
-    const cols = Object.keys(STATUS).filter(k => k !== "reavaliacao" && (encerrados || !["fechado", "perdido"].includes(k)));
+    const cols = Object.keys(STATUS).filter(k => !["reavaliacao", "perdido"].includes(k) && (encerrados || k !== "fechado"));
     const abertos = itens.filter(c => !["fechado", "perdido", "reavaliacao"].includes(c.status));
-    const nFec = itens.filter(c => c.status === "fechado").length, nPer = itens.filter(c => c.status === "perdido").length;
+    const nFec = itens.filter(c => c.status === "fechado").length;
     $("funtopo").innerHTML = `<span><b>${dinheiro(abertos.reduce((t, c) => t + valorCli(c), 0))}</b> em ${abertos.length} negócio${abertos.length === 1 ? "" : "s"} em andamento
       ${faltaV7 ? "" : `· <span class="pill ruim">${plural(abertos.filter(c => proxAtiv(c)?.atrasado).length, "atrasado")}</span> <span class="pill atencao">${abertos.filter(c => !proxAtiv(c)).length} sem próxima ação</span>`}</span>
-      <button type="button" id="bencerr">${encerrados ? "Esconder" : "Mostrar"} chaves entregues (${nFec}) e perdidos (${nPer})</button>`;
+      <button type="button" id="bencerr">${encerrados ? "Esconder" : "Mostrar"} chaves entregues (${nFec})</button>`;
     $("funil").innerHTML = cols.map(k => {
       const col = itens.filter(c => c.status === k), tot = col.reduce((t, c) => t + valorCli(c), 0);
       return `<div class="col" data-col="${k}" style="--cor:${CORES[k]}"><h4><span>${STATUS[k]}</span><span class="n">${col.length}</span></h4>
@@ -1309,8 +1360,8 @@ $("ordem").onchange = desenhar;
 // Telas do menu (início, clientes, portfólio, perfil) e telas internas (cliente, relatório, imóvel).
 // As internas entram no histórico do navegador, então o botão voltar do celular também funciona.
 let telaAtual = "inicio", nivel = 0, base = "inicio";
-const SECOES = { inicio: "inicio", cliente: "form", relatorio: "relatorio", agenda: "agenda", reavaliacao: "reavaliacao", portfolio: "portfolio", vendas: "vendas", gastos: "gastos", imovel: "imovelform", perfil: "perfilform" };
-const RAIZ = ["inicio", "clientes", "reavaliacao", "agenda", "portfolio", "vendas", "gastos", "perfil"];
+const SECOES = { inicio: "inicio", cliente: "form", relatorio: "relatorio", agenda: "agenda", reavaliacao: "reavaliacao", perdidos: "perdidos", portfolio: "portfolio", vendas: "vendas", gastos: "gastos", imovel: "imovelform", perfil: "perfilform" };
+const RAIZ = ["inicio", "clientes", "reavaliacao", "perdidos", "agenda", "portfolio", "vendas", "gastos", "perfil"];
 function tela(t) {
   telaAtual = t;
   $("topo").classList.toggle("hide", t !== "clientes");
@@ -1336,7 +1387,11 @@ addEventListener("popstate", e => {
 });
 $("nvoltar").onclick = voltar;
 $("nhome").onclick = () => irRaiz("inicio");
-for (const b of document.querySelectorAll("#menu [data-nav]")) b.onclick = () => irRaiz(b.dataset.nav);
+for (const b of document.querySelectorAll("#menu [data-nav]")) b.onclick = () => {
+  if (b.dataset.nav === "clientes") { $("fstatus").value = ""; $("ordem").value = ""; }
+  if (b.dataset.nav === "portfolio") $("pfiltro").value = "";
+  irRaiz(b.dataset.nav);
+};
 $("marca").onclick = e => { e.preventDefault(); if ($("menu").classList.contains("hide")) return; irRaiz("inicio"); };
 history.replaceState(null, "");
 
@@ -1510,26 +1565,78 @@ async function linkSite(imovel) {
   if (imovel) u.searchParams.set("i", imovel);
   return u.href;
 }
+const TELAS_MENU = { clientes: "Clientes", reavaliacao: "Reavaliação", perdidos: "Perdidos", agenda: "Agenda", portfolio: "Portfólio", vendas: "Minhas vendas", gastos: "Gastos", vitrine: "Ver meu site" };
+function aplicarMenu() {
+  const ocultas = perfil?.menu_oculto || [];
+  for (const b of document.querySelectorAll("#menu [data-nav]")) if (TELAS_MENU[b.dataset.nav]) b.classList.toggle("hide", ocultas.includes(b.dataset.nav));
+  $("lvitrine").classList.toggle("hide", ocultas.includes("vitrine"));
+  $("menuop").innerHTML = Object.entries(TELAS_MENU).map(([k, v]) => `<label><input type="checkbox" data-tela="${k}" ${ocultas.includes(k) ? "" : "checked"}> ${v}</label>`).join("");
+}
+$("menusalvar").onclick = async () => {
+  const menu_oculto = [...$("menuop").querySelectorAll("[data-tela]")].filter(x => !x.checked).map(x => x.dataset.tela);
+  const { error } = await sb.from("perfil").upsert({ user_id: await uid(), menu_oculto });
+  if (error) return msg("Erro ao salvar o menu: " + (/menu_oculto/.test(error.message) ? "falta atualizar o banco." : error.message), true);
+  perfil = { ...(perfil || {}), menu_oculto }; aplicarMenu(); msg("Menu salvo.");
+};
 async function marca() {
+  aplicarMenu();
   $("marcanome").textContent = perfil?.nome || "CRM Imobiliário";
   $("marcasub").textContent = perfil?.nome ? "Corretor de imóveis" + (perfil.creci ? " · CRECI " + perfil.creci : "") : "Clientes e imóveis";
   $("lvitrine").href = await linkSite();
 }
 
+// Radar: clientes ativos sem compromisso em aberto e parados há 1 dia ou mais.
+const ultimaAtiv = c => Math.max(...[resumo[c.id]?.ultimo, entrouEtapa[c.id], c.criado_em].filter(Boolean).map(d => new Date(d).getTime()));
+const ultimoComp = c => agenda.filter(a => a.cliente_id === c.id && a.feito).sort((x, y) => new Date(y.quando) - new Date(x.quando))[0];
+function radarLista() {
+  if (faltaV7) return [];
+  return clientes.filter(c => !["fechado", "perdido", "reavaliacao"].includes(c.status) && !proxAtiv(c))
+    .map(c => ({ c, dias: Math.floor((Date.now() - ultimaAtiv(c)) / 864e5), ult: ultimoComp(c) }))
+    .filter(x => x.dias >= 1)
+    .sort((a, b) => b.dias - a.dias);
+}
+function desenharRadar() {
+  const itens = radarLista(), crit = itens.filter(x => x.dias >= 7), risco = itens.filter(x => x.dias < 7);
+  $("radarqtd").textContent = itens.length ? `${crit.length} crítico${crit.length === 1 ? "" : "s"} · ${risco.length} em risco` : "";
+  const linha = (x, cls) => {
+    const motivo = x.ult?.comparecimento === "faltou" ? " · faltou na última " + NOME_AG[x.ult.tipo].toLowerCase()
+      : x.ult?.comparecimento === "cancelou" ? " · cancelou a última " + NOME_AG[x.ult.tipo].toLowerCase() : "";
+    return `<div class="rl ${cls}"><span><strong data-e="${x.c.id}">${esc(x.c.nome)}</strong>
+      <small>${STATUS[x.c.status]} · parado há ${x.dias} dia${x.dias === 1 ? "" : "s"}${motivo}</small></span>
+      <span class="bar">${x.c.telefone ? `<button type="button" data-rzap="${x.c.id}">WhatsApp</button>` : ""}<button type="button" class="pri" data-ragenda="${x.c.id}">Agendar</button></span></div>`;
+  };
+  $("radar").innerHTML = faltaV7 ? '<p class="mut">Rode o schema_v7.sql no Supabase para ativar a agenda.</p>'
+    : !itens.length ? '<p class="mut">Ninguém esfriando: todo cliente ativo tem algo marcado na agenda. 👏</p>'
+    : (crit.length ? `<div class="grupo-r crit">Crítico · 7 dias ou mais</div>` + crit.slice(0, 8).map(x => linha(x, "crit")).join("") : "")
+    + (risco.length ? `<div class="grupo-r risco">Em risco · 1 a 6 dias</div>` + risco.slice(0, 8).map(x => linha(x, "risco")).join("") : "")
+    + (itens.length > 16 ? `<p class="mut" style="margin:6px 0 0">E mais ${itens.length - 16}. Veja todos no funil.</p>` : "");
+}
+$("radar").onclick = async e => {
+  const b = e.target.closest("[data-rzap],[data-ragenda],[data-e]"); if (!b) return;
+  const c = clientes.find(x => x.id === (b.dataset.rzap || b.dataset.ragenda || b.dataset.e)); if (!c) return;
+  if (b.dataset.e) return abrir(c);
+  if (b.dataset.ragenda) return abrirComp({ cliente_id: c.id, tipo: "retorno", imovel_id: c.imovel_id });
+  let n = c.telefone.replace(/\D/g, ""); if (n.length <= 11) n = "55" + n;
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(MODELOS[c.status](c.nome.split(" ")[0]))}`, "_blank");
+  await registrar(c.id, "WhatsApp", "Abriu conversa pelo radar (modelo da etapa " + STATUS[c.status] + ")");
+  carregar();
+};
+
 function desenharInicio() {
   desenharNovidades();
+  desenharRadar();
   const ativos = clientes.filter(c => !["fechado", "perdido", "reavaliacao"].includes(c.status));
   const t = c => resumo[c.id] ? new Date(resumo[c.id].ultimo).getTime() : 0;
   const pend = ativos.filter(c => !resumo[c.id] || diasDesde(resumo[c.id].ultimo) > 7).sort((a, b) => t(a) - t(b));
-  const fin = clientes.filter(c => ["documentacao", "negociacao", "vistoria", "aprovado", "subsidio", "contrato"].includes(c.status)).length;
+  const fin = clientes.filter(c => FASE_FIN.includes(c.status)).length;
   $("ola").textContent = `Olá${perfil?.nome ? ", " + perfil.nome.split(" ")[0] : ""}!`;
   $("kpis").innerHTML = [
     [agenda.filter(a => !a.feito && new Date(a.quando) < diaSeguinte(0)).length, "compromissos hoje / atrasados", "agenda"],
-    [ativos.length, "clientes ativos", "clientes"],
-    [pend.length, "sem contato há 7+ dias", "contato"],
-    [fin, "em documentação / financiamento", "clientes"],
-    [clientes.filter(c => c.status === "fechado").length, "vendas concluídas", "clientes"],
-    [imoveis.filter(i => i.status === "disponivel").length, "imóveis disponíveis", "portfolio"],
+    [ativos.length, "clientes ativos", "f:@ativos"],
+    [pend.length, "sem contato há 7+ dias", "f:@semcontato"],
+    [fin, "em documentação / financiamento", "f:@fin"],
+    [clientes.filter(c => c.status === "fechado").length, "vendas concluídas", "f:fechado"],
+    [imoveis.filter(i => i.status === "disponivel").length, "imóveis disponíveis", "p:disponivel"],
     ...(vendas.some(v => v.pagamento_status !== "recebido") ? [[din(vendas.reduce((t, v) => t + aReceber(v), 0)), "comissões a receber", "vendas"]] : []),
     ...(clientes.some(c => c.status === "reavaliacao") ? [[clientes.filter(c => c.status === "reavaliacao" && prontoReav(c)).length, "prontos para reavaliar", "reavaliacao"]] : []),
     ...(!faltaV12 && gastos.length ? [[din(liquidoDoMes(chaveMes(new Date()))), "líquido do mês", "gastos"]] : [])
@@ -1576,7 +1683,13 @@ document.addEventListener("click", e => {
   if (a === "novoimovel") abrirImovel(null);
   if (a === "share") compartilharSite();
   if (a === "contato") { $("ordem").value = "contato"; irRaiz("clientes"); }
-  if (["clientes", "agenda", "reavaliacao", "portfolio", "vendas", "gastos", "perfil"].includes(a)) irRaiz(a);
+  // Cartões de resumo do Início: abrem a lista já filtrada.
+  if (a.startsWith("f:")) {
+    $("busca").value = ""; $("fstatus").value = a.slice(2); $("ordem").value = a === "f:@semcontato" ? "contato" : "";
+    visao = "lista"; localStorage.setItem("visao", visao); irRaiz("clientes");
+  }
+  if (a.startsWith("p:")) { $("pfiltro").value = a.slice(2); irRaiz("portfolio"); }
+  if (["clientes", "agenda", "reavaliacao", "perdidos", "portfolio", "vendas", "gastos", "perfil"].includes(a)) irRaiz(a);
   if (a === "novocomp") abrirComp({});
   if (a === "agvisita") abrirComp({ tipo: "visita", cliente_id: editId });
   if (a === "agretorno") abrirComp({ tipo: "retorno", cliente_id: editId });
@@ -1622,7 +1735,7 @@ function itemAgenda(a, comCliente = true) {
       ${i ? `<small>🏘 ${esc(i.titulo)}</small>` : ""}${a.local ? `<small>📍 ${esc(a.local)}</small>` : ""}
       ${a.obs ? `<small>${esc(a.obs)}</small>` : ""}${a.resultado ? `<small>✓ ${esc(a.resultado)}</small>` : ""}
       ${atras ? '<small class="alerta">Atrasado</small>' : ""}</div>
-    <div class="bar">${a.feito ? '<span class="tag fechado">Concluído</span>' : `
+    <div class="bar">${a.feito ? (a.comparecimento && a.comparecimento !== "compareceu" ? `<span class="tag ${a.comparecimento}">${{ faltou: "Faltou", remarcou: "Remarcou", cancelou: "Cancelou" }[a.comparecimento]}</span>` : '<span class="tag fechado">Concluído</span>') : `
       <button type="button" class="pri" data-agok="${a.id}">✓ Concluir</button>
       ${c ? `<button type="button" data-aglembra="${a.id}">Mensagem ao cliente</button>` : ""}
       <button type="button" data-agedit="${a.id}">Reagendar</button>
@@ -1707,7 +1820,11 @@ $("app").addEventListener("click", async e => {
   const id = b.dataset.agok || b.dataset.aglembra || b.dataset.agedit || b.dataset.agdel;
   const a = agenda.find(x => x.id === id);
   if (b.dataset.e && !b.closest("#inicio")) return abrir(clientes.find(x => x.id === b.dataset.e));
-  if (b.dataset.agok) { concluindo = a; $("okform").reset(); $("okdlg").showModal(); }
+  if (b.dataset.agok) {
+    concluindo = a; $("okform").reset();
+    $("oklbl").textContent = a.tipo === "retorno" ? "Falei com o cliente" : "Compareceu";
+    $("okdlg").showModal();
+  }
   if (b.dataset.agedit) abrirComp(a);
   if (b.dataset.agdel && confirm("Excluir este compromisso?")) {
     const { error } = await sb.from("compromissos").delete().eq("id", a.id);
@@ -1922,7 +2039,13 @@ function cardsCliente(c) {
     <div><span>Valor do imóvel</span><b>${v ? dinheiro(v) : "—"}</b><small>${c.renda ? "Renda do cliente: " + dinheiro(c.renda) : "&nbsp;"}</small></div>
     ${cardParcela(c)}
     <div class="sit ${c.status}"><span>Situação atual</span><b>${STATUS[c.status]}</b>
-      <small>${c.status === "reavaliacao" ? (c.reavaliar_em ? "Reavaliar em " + dataCurta(c.reavaliar_em) : "Fora da esteira") : c.status === "perdido" ? "Fora da esteira" : `Etapa ${n + 1} de ${FLUXO.length}`}</small></div>`;
+      <small>${c.status === "reavaliacao" ? (c.reavaliar_em ? "Reavaliar em " + dataCurta(c.reavaliar_em) : "Fora da esteira") : c.status === "perdido" ? "Fora da esteira" : `Etapa ${n + 1} de ${FLUXO.length}`}</small></div>`
+    + vendas.filter(x => x.cliente_id === c.id).map(x => {
+      const t = trajetoria(x), e = vendaAteReceber(x);
+      return `<div class="sit fechado" style="grid-column:1/-1"><span>Trajetória do cliente</span>
+        <b>${t != null ? diasTxt(t) + " do cadastro ao recebimento" : x.pagamento_status === "recebido" ? "Comissão recebida, falta informar a data" : "Comissão ainda não recebida"}</b>
+        <small>Cadastro ${new Date(c.criado_em).toLocaleDateString("pt-BR")} → venda ${dataCurta(x.data_venda)}${x.data_recebimento && x.pagamento_status === "recebido" ? " → recebido " + dataCurta(x.data_recebimento) : ""}${e != null ? ` · da venda ao recebimento: ${diasTxt(e)}` : ""}</small></div>`;
+    }).join("");
 }
 
 // Prazo para o cliente entregar os documentos (mostrado no bloco Documentos e na mensagem de lembrete).
@@ -2039,15 +2162,19 @@ $("okcancel").onclick = () => $("okdlg").close();
 $("okform").onsubmit = async e => {
   e.preventDefault();
   const a = concluindo, resultado = e.target.resultado.value.trim() || null;
-  const { error } = await sb.from("compromissos").update({ feito: true, resultado }).eq("id", a.id);
+  const comparecimento = e.target.querySelector('[name="comparecimento"]:checked')?.value || "compareceu";
+  let { error } = await sb.from("compromissos").update({ feito: true, resultado, comparecimento }).eq("id", a.id);
+  if (error && /comparecimento/.test(error.message)) ({ error } = await sb.from("compromissos").update({ feito: true, resultado }).eq("id", a.id));
   if (error) return msg("Erro ao concluir: " + error.message, true);
   $("okdlg").close();
   const c = clientes.find(x => x.id === a.cliente_id);
-  if (c) await registrar(c.id, CONTATO_AG[a.tipo], `${NOME_AG[a.tipo]} concluído${resultado ? ": " + resultado : ""}`);
-  msg("Concluído: " + NOME_AG[a.tipo] + ".");
-  // Visita feita move o cliente para "Visita realizada".
-  if (c && a.tipo === "visita" && ["lead", "visita"].includes(c.status)) await mover(c.id, "visita_feita");
+  const TXT = { compareceu: "concluído", faltou: "o cliente faltou", remarcou: "o cliente remarcou", cancelou: "o cliente cancelou" };
+  if (c) await registrar(c.id, comparecimento === "compareceu" ? CONTATO_AG[a.tipo] : "Anotação", `${NOME_AG[a.tipo]}: ${TXT[comparecimento]}${resultado ? " (" + resultado + ")" : ""}`);
+  msg(`${NOME_AG[a.tipo]}: ${TXT[comparecimento]}.`);
+  // Visita feita move o cliente para "Visita realizada"; se remarcou, já abre a agenda para a nova data.
+  if (c && comparecimento === "compareceu" && a.tipo === "visita" && ["lead", "visita"].includes(c.status)) await mover(c.id, "visita_feita");
   else await carregar();
+  if (comparecimento === "remarcou") abrirComp({ cliente_id: a.cliente_id, imovel_id: a.imovel_id, tipo: a.tipo, local: a.local, duracao: a.duracao });
 };
 
 // ---------- Minhas vendas: vendas concluídas, comissões e meta ----------
@@ -2061,8 +2188,17 @@ const aReceber = v => Math.max(0, minha(v) - recebido(v));
 // Prazo para receber a comissão: 30 dias a partir da data da venda.
 const PRAZO_COMISSAO = 30;
 const previsao = v => { const d = new Date(v.data_venda + "T12:00"); d.setDate(d.getDate() + PRAZO_COMISSAO); return d; };
+// Trajetória: do cadastro do cliente até o dia em que a comissão foi recebida.
+const cliVenda = v => clientes.find(x => x.id === v.cliente_id);
+const trajetoria = v => { const c = cliVenda(v); return c && v.pagamento_status === "recebido" && v.data_recebimento ? Math.max(0, Math.round((new Date(v.data_recebimento + "T12:00") - new Date(c.criado_em)) / 864e5)) : null; };
+// Da venda concluída até o dia em que a comissão caiu na conta.
+const vendaAteReceber = v => v.pagamento_status === "recebido" && v.data_recebimento && v.data_venda ? Math.max(0, Math.round((new Date(v.data_recebimento + "T12:00") - new Date(v.data_venda + "T12:00")) / 864e5)) : null;
+const diasTxt = n => n === 1 ? "1 dia" : `${n} dias`;
 function contador(v) {
-  if (v.pagamento_status === "recebido") return '<span class="pg recebido">Recebida ✓</span>';
+  if (v.pagamento_status === "recebido") return `<span class="pg recebido">Recebida ✓${v.data_recebimento ? " em " + dataCurta(v.data_recebimento) : ""}</span>`
+    + (vendaAteReceber(v) != null ? `<br><small class="mut" title="Da venda até o recebimento">${diasTxt(vendaAteReceber(v))} da venda ao recebimento</small>` : "")
+    + (trajetoria(v) != null ? `<br><small class="mut" title="Do cadastro do cliente até o recebimento">trajetória de ${diasTxt(trajetoria(v))}</small>`
+      : !v.data_recebimento ? '<br><small class="mut">sem data do recebimento</small>' : "");
   const prev = previsao(v), passados = Math.floor((Date.now() - new Date(v.data_venda + "T12:00")) / 864e5);
   const faltam = Math.ceil((prev - Date.now()) / 864e5), pct = Math.min(100, Math.max(0, passados / PRAZO_COMISSAO * 100));
   const txt = faltam < 0 ? `Atrasada há ${-faltam} dia${faltam < -1 ? "s" : ""}` : faltam === 0 ? "Vence hoje" : `Faltam ${faltam} dia${faltam > 1 ? "s" : ""}`;
@@ -2077,7 +2213,7 @@ function desenharReceber() {
       <span><strong>${din(total)}</strong>${atras ? ` <span class="alerta">· ${atras} atrasada${atras > 1 ? "s" : ""}</span>` : ""}</span></div>`
     + (pend.length ? pend.map(v => `<div class="receber">
         <span><strong>${esc(nomeVenda(v))}</strong> <small class="mut">· ${esc(imovelVenda(v))} · venda em ${dataCurta(v.data_venda)}</small></span>
-        <strong>${din(aReceber(v))}</strong>${contador(v)}</div>`).join("")
+        <strong>${din(aReceber(v))}</strong>${contador(v)}<button type="button" class="pri" data-recebi="${v.id}" title="Marcar a comissão como recebida e informar a data">Recebi</button></div>`).join("")
       : '<p class="mut" style="margin:0">Nenhuma comissão pendente. 🎉</p>');
 }
 const pctPadrao = () => perfil?.comissao_padrao ?? 5;
@@ -2109,6 +2245,7 @@ function desenharVendas() {
   $("vcorretor").classList.toggle("hide", equipeIds.length < 2);
   const lista = vendasFiltradas(), soma = f => lista.reduce((t, v) => t + f(v), 0);
   const vgv = soma(v => Number(v.valor_venda)), com = soma(minha);
+  const trajs = lista.map(trajetoria).filter(n => n != null), esperas = lista.map(vendaAteReceber).filter(n => n != null);
   const ciclos = lista.map(v => { const c = clientes.find(x => x.id === v.cliente_id); return c ? (new Date(v.data_venda + "T12:00") - new Date(c.criado_em)) / 864e5 : null; })
     .filter(x => x != null && x >= 0);
   const sem = clientes.filter(c => c.status === "fechado" && !vendas.some(v => v.cliente_id === c.id));
@@ -2117,15 +2254,22 @@ function desenharVendas() {
     <div class="semvenda">${sem.map(c => `<button type="button" class="pri" data-semvenda="${c.id}" title="Registrar a venda deste cliente"><b>${esc(c.nome)}</b>${valorCli(c) ? " · " + dinheiro(valorCli(c)) : ""} ▶</button>
       <button type="button" data-vercli="${c.id}" title="Abrir a ficha do cliente">Ver cliente</button>`).join("")}</div></div>` : "";
   desenharReceber();
-  $("vkpis").innerHTML = [
+  const media = a => a.length ? diasTxt(Math.round(a.reduce((x, y) => x + y, 0) / a.length)) : "—";
+  const kpi = l => l.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+  // Linha de cima: imóveis e valores gerais. Linha de baixo: comissão.
+  $("vkpis").innerHTML = kpi([
     [lista.length, "vendas no período"],
     [dinheiro(vgv), "volume vendido (VGV)"],
+    [lista.length ? dinheiro(Math.round(vgv / lista.length)) : "—", "valor médio por venda"],
+    [media(ciclos), "do cadastro até a venda (média)"],
+    [media(trajs), "do cadastro até receber (média)"]
+  ]);
+  $("vkpis2").innerHTML = kpi([
     [din(com), "sua comissão"],
     [din(soma(recebido)), "comissão recebida"],
     [din(soma(aReceber)), "comissão a receber"],
-    [lista.length ? dinheiro(Math.round(vgv / lista.length)) : "—", "valor médio por venda"],
-    [ciclos.length ? Math.round(ciclos.reduce((a, b) => a + b, 0) / ciclos.length) + " dias" : "—", "do cadastro até a venda (média)"]
-  ].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+    [media(esperas), "da venda até receber (média)"]
+  ]);
 
   // Gráfico: sua comissão nos últimos 12 meses (não depende do filtro).
   const hoje = new Date(), meses = [];
@@ -2170,6 +2314,12 @@ function desenharVendas() {
     + "</tbody>";
 }
 $("vano").onchange = $("vmes").onchange = $("vcorretor").onchange = desenhar;
+$("vreceber").onclick = e => {
+  const b = e.target.closest("[data-recebi]"); if (!b) return;
+  const v = vendas.find(x => x.id === b.dataset.recebi); if (!v) return;
+  abrirVenda({ ...v, pagamento_status: "recebido", data_recebimento: v.data_recebimento || isoLocal(new Date()) });
+  $("vform").data_recebimento.focus();
+};
 $("vtab").onclick = async e => {
   const b = e.target.closest("[data-vedit],[data-vdel],[data-vcli]"); if (!b) return;
   e.preventDefault();
@@ -2206,6 +2356,7 @@ $("vform").cliente_id.onchange = e => {
   calcVenda();
 };
 $("vform").imovel_id.onchange = e => { const i = imoveis.find(x => x.id === e.target.value); if (i?.preco) $("vform").valor_venda.value = i.preco; calcVenda(); };
+$("vform").pagamento_status.onchange = e => { const f = $("vform"); if (e.target.value !== "pendente" && !f.data_recebimento.value) f.data_recebimento.value = isoLocal(new Date()); };
 $("vcancel").onclick = () => $("vdlg").close();
 $("vform").onsubmit = async e => {
   e.preventDefault();
@@ -2261,9 +2412,9 @@ $("vimportar").onclick = async () => {
 // Planilha (CSV) das vendas do período, abre no Excel / Google Planilhas.
 $("vexportar").onclick = () => {
   const num = n => Number(n || 0).toFixed(2).replace(".", ",");
-  const cab = ["Data", "Cliente", "Imóvel", "Forma de pagamento", "Valor da venda", "Comissão %", "Comissão total", "Sua parte %", "Sua comissão", "Recebimento", "Valor recebido", "Data do recebimento", "Observações"];
+  const cab = ["Data", "Cliente", "Imóvel", "Forma de pagamento", "Valor da venda", "Comissão %", "Comissão total", "Sua parte %", "Sua comissão", "Recebimento", "Valor recebido", "Data do recebimento", "Dias do cadastro ao recebimento", "Dias da venda ao recebimento", "Observações"];
   const linhas = vendasFiltradas().map(v => [dataCurta(v.data_venda), nomeVenda(v), imovelVenda(v), v.forma_pagamento || "", num(v.valor_venda), num(v.comissao_pct),
-    num(comTotal(v)), num(v.divisao_pct), num(minha(v)), PG[v.pagamento_status], num(recebido(v)), dataCurta(v.data_recebimento), v.obs || ""]);
+    num(comTotal(v)), num(v.divisao_pct), num(minha(v)), PG[v.pagamento_status], num(recebido(v)), dataCurta(v.data_recebimento), trajetoria(v) ?? "", vendaAteReceber(v) ?? "", v.obs || ""]);
   if (!linhas.length) return msg("Nenhuma venda no período escolhido para exportar.");
   const csv = "﻿" + [cab, ...linhas].map(l => l.map(x => `"${String(x).replace(/"/g, '""')}"`).join(";")).join("\r\n");
   const a = document.createElement("a");
@@ -2650,6 +2801,31 @@ $("rvlista").onclick = async e => {
   }
   if (!prontoReav(c) && !confirm("Ainda não passaram os 30 dias. Voltar para a esteira mesmo assim?")) return;
   await mover(c.id, "proposta");
+};
+function desenharPerdidos() {
+  const q = $("pdbusca").value.toLowerCase();
+  const todos = clientes.filter(c => c.status === "perdido");
+  const lista = todos.filter(c => [c.nome, c.telefone].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => (entrouEtapa[b.id] || b.atualizado_em || "").localeCompare(entrouEtapa[a.id] || a.atualizado_em || ""));
+  $("pdqtd").textContent = todos.length ? `(${todos.length})` : "";
+  $("pdlista").innerHTML = lista.length ? lista.map(c => {
+    const desde = entrouEtapa[c.id] || c.atualizado_em;
+    return `<div class="rvlinha">
+      <div class="secao-tit" style="margin:0 0 4px"><strong><a href="#" data-pde="${c.id}">${esc(c.nome)}</a></strong><span class="mut" style="font-size:13px">${esc(c.telefone || "")}</span></div>
+      <div class="mut" style="font-size:13px">${desde ? "Perdido " + haDias(diasDesde(desde)) : "Perdido"}${c.interesse ? " · " + esc(c.interesse) : ""}</div>
+      <div class="bar" style="margin:8px 0 0"><button data-pde="${c.id}">Abrir</button>
+        <button class="pri" data-pdvolta="${c.id}">Voltou a falar comigo</button></div></div>`;
+  }).join("") : `<p class="mut" style="margin:0">${todos.length ? "Nenhum perdido com essa busca." : "Nenhum cliente perdido."}</p>`;
+}
+$("pdbusca").oninput = () => desenharPerdidos();
+$("pdlista").onclick = async e => {
+  const b = e.target.closest("[data-pde],[data-pdvolta]"); if (!b) return;
+  e.preventDefault();
+  const c = clientes.find(x => x.id === (b.dataset.pde || b.dataset.pdvolta)); if (!c) return;
+  if (b.dataset.pde) return abrir(c);
+  b.disabled = true;
+  await registrar(c.id, "Contato", "O cliente voltou a entrar em contato");
+  await mover(c.id, "lead");
 };
 const MOTIVOS_CAIXA = ["Renda insuficiente para a parcela", "Restrição no CPF (Serasa / SPC)", "Comprometimento de renda acima do limite",
   "Documentação incompleta ou divergente", "Tempo de carteira ou de trabalho insuficiente", "Outro motivo"];
