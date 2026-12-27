@@ -245,7 +245,8 @@
   .rel th{color:var(--mut);font-weight:500;width:34%}
   .rel h4{margin:16px 0 6px}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0 4px}
-  #vkpis{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+  #vkpis,#vkpis2{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:4px}
+  .kpisrot{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:12px 0 0}
   .kpis div{border:1px solid var(--bd);border-radius:8px;padding:8px 10px}
   .kpis b{display:block;font-size:20px}
   .kpis span{font-size:12px;color:var(--mut)}
@@ -526,7 +527,10 @@
         </div>
       </div>
       <div id="vaviso"></div>
+      <div class="kpisrot">Imóveis e vendas</div>
       <div class="kpis" id="vkpis"></div>
+      <div class="kpisrot">Comissão</div>
+      <div class="kpis" id="vkpis2"></div>
       <div class="card" id="vreceber" style="margin:12px 0 0"></div>
       <div class="duas">
         <div class="card" style="margin:0">
@@ -2250,17 +2254,22 @@ function desenharVendas() {
     <div class="semvenda">${sem.map(c => `<button type="button" class="pri" data-semvenda="${c.id}" title="Registrar a venda deste cliente"><b>${esc(c.nome)}</b>${valorCli(c) ? " · " + dinheiro(valorCli(c)) : ""} ▶</button>
       <button type="button" data-vercli="${c.id}" title="Abrir a ficha do cliente">Ver cliente</button>`).join("")}</div></div>` : "";
   desenharReceber();
-  $("vkpis").innerHTML = [
+  const media = a => a.length ? diasTxt(Math.round(a.reduce((x, y) => x + y, 0) / a.length)) : "—";
+  const kpi = l => l.map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+  // Linha de cima: imóveis e valores gerais. Linha de baixo: comissão.
+  $("vkpis").innerHTML = kpi([
     [lista.length, "vendas no período"],
     [dinheiro(vgv), "volume vendido (VGV)"],
+    [lista.length ? dinheiro(Math.round(vgv / lista.length)) : "—", "valor médio por venda"],
+    [media(ciclos), "do cadastro até a venda (média)"],
+    [media(trajs), "do cadastro até receber (média)"]
+  ]);
+  $("vkpis2").innerHTML = kpi([
     [din(com), "sua comissão"],
     [din(soma(recebido)), "comissão recebida"],
     [din(soma(aReceber)), "comissão a receber"],
-    [lista.length ? dinheiro(Math.round(vgv / lista.length)) : "—", "valor médio por venda"],
-    [ciclos.length ? Math.round(ciclos.reduce((a, b) => a + b, 0) / ciclos.length) + " dias" : "—", "do cadastro até a venda (média)"],
-    [trajs.length ? diasTxt(Math.round(trajs.reduce((a, b) => a + b, 0) / trajs.length)) : "—", "do cadastro até receber (média)"],
-    [esperas.length ? diasTxt(Math.round(esperas.reduce((a, b) => a + b, 0) / esperas.length)) : "—", "da venda até receber (média)"]
-  ].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join("");
+    [media(esperas), "da venda até receber (média)"]
+  ]);
 
   // Gráfico: sua comissão nos últimos 12 meses (não depende do filtro).
   const hoje = new Date(), meses = [];
