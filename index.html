@@ -46,12 +46,35 @@
   .gal figcaption{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);margin-top:4px}
   .gal figcaption button{padding:2px 8px;font-size:12px}
   .kanban{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px;align-items:flex-start}
-  .col{flex:0 0 230px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;min-height:120px}
-  .col.over{outline:2px dashed var(--pri)}
-  .col h4{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between}
-  .kc{border:1px solid var(--bd);border-radius:8px;padding:8px;margin-bottom:8px;background:var(--bg);cursor:grab}
-  .kc select{margin-top:6px;padding:5px 6px;font-size:12px}
+  .col{flex:0 0 250px;background:rgba(255,255,255,.55);border:1px solid var(--bd);border-radius:12px;padding:0 8px 8px;min-height:140px}
+  .col.over{outline:2px dashed var(--cor,var(--pri));outline-offset:-2px}
+  .col h4{margin:0 -8px 0;padding:9px 22px 9px 12px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:6px;color:#fff;background:var(--cor,var(--pri));
+    border-radius:12px 0 0 0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+  .col h4 .n{background:rgba(255,255,255,.28);border-radius:99px;padding:0 7px;font-size:12px}
+  .col .tot{text-align:center;margin:8px 0;font-weight:700;font-size:15px;color:var(--tx)}
+  .col .tot small{display:block;font-weight:400;font-size:11px;color:var(--mut)}
+  .col .vazio{border:1px dashed var(--bd);border-radius:8px;padding:14px 8px;text-align:center;font-size:12px;color:var(--mut)}
+  .kc{border:1px solid var(--bd);border-left:4px solid var(--cor,var(--pri));border-radius:10px;padding:9px 10px;margin-bottom:8px;background:var(--card);cursor:grab;box-shadow:0 1px 2px rgba(43,38,32,.06);transition:box-shadow .15s,transform .15s}
+  .kc:hover{box-shadow:0 6px 16px rgba(43,38,32,.12)}
+  .kc.arrastando{opacity:.45}
+  .kc .kt{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+  .kc .kt strong{font-size:14px;line-height:1.25}
+  .kc .val{font-size:13px;font-weight:700;color:var(--tx);margin:2px 0 4px}
   .kc small{display:block;color:var(--mut)}
+  .kc .selos{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}
+  .selo{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;background:var(--bg);color:var(--mut);border:1px solid var(--bd);white-space:nowrap}
+  .selo.ok{background:#e8f4ee;color:var(--ok);border-color:#bfe0cd}
+  .selo.aviso{background:#fff4e0;color:#a35f00;border-color:#f3d39a}
+  .selo.ruim{background:#fdecec;color:var(--bad);border-color:#f2c2c2}
+  .kc .kp{display:flex;gap:6px;align-items:center;margin-top:7px}
+  .kc .kp select{flex:1;width:auto;min-width:0;padding:4px 6px;font-size:12px;color:var(--mut)}
+  .kc .kp button{padding:4px 8px;font-size:12px}
+  .funtopo{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 10px;font-size:13px}
+  .funtopo b{font-size:15px}
+  #soltar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px;z-index:50;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px;box-shadow:0 10px 30px rgba(43,38,32,.2)}
+  #soltar div{min-width:190px;padding:14px 16px;border-radius:10px;text-align:center;font-weight:700;border:2px dashed currentColor}
+  #soltar .ganho{color:var(--ok);background:#e8f4ee}#soltar .perda{color:var(--bad);background:#fdecec}
+  #soltar div.over{filter:brightness(.93);border-style:solid}
   .hist{border-top:1px solid var(--bd);margin-top:12px;padding-top:10px}
   .hist li{margin-bottom:6px;font-size:13px}
   main{max-width:1100px}
@@ -530,7 +553,9 @@
     </form>
 
     <div id="lista"></div>
+    <div id="funtopo" class="funtopo hide"></div>
     <div id="funil" class="kanban hide"></div>
+    <div id="soltar" class="hide"><div class="ganho" data-col="fechado">✓ Solte aqui: chaves entregues</div><div class="perda" data-col="perdido">✕ Solte aqui: perdido</div></div>
   </section>
 </main>
 <dialog id="share"><div id="sharebox"></div></dialog>
@@ -734,6 +759,12 @@ const uid = async () => (await sb.auth.getSession()).data.session?.user.id;
 
 let clientes = [], editId = null, visao = localStorage.getItem("visao") || "lista";
 let resumo = {}; // por cliente: { n: nº de contatos, ultimo: data, tipo: tipo do último }
+let entrouEtapa = {}; // por cliente: data da última mudança de etapa registrada
+let encerrados = localStorage.getItem("encerrados") === "1"; // mostrar colunas Chaves entregues e Perdido no funil
+// Cor de cada etapa no funil.
+const CORES = { lead: "#4f86e8", visita: "#2f9fd0", visita_feita: "#22a99a", proposta: "#e09a2d", documentacao: "#d47f24",
+  negociacao: "#8a68d4", vistoria: "#6476d2", aprovado: "#2f9e6e", subsidio: "#bf9a1d", contrato: "#2f7a64",
+  fechado: "#1e7f4f", reavaliacao: "#b26a00", perdido: "#c62828" };
 const diasDesde = d => Math.floor((Date.now() - new Date(d)) / 864e5);
 const haDias = n => n === 0 ? "hoje" : n === 1 ? "ontem" : `há ${n} dias`;
 const dataBR = (d, hora) => d ? new Date(d).toLocaleString("pt-BR", hora ? { dateStyle: "short", timeStyle: "short" } : { dateStyle: "short" }) : "";
@@ -785,6 +816,12 @@ async function carregar() {
     const r = resumo[h.cliente_id] ||= { n: 0, ultimo: h.criado_em, tipo: h.tipo };
     r.n++;
   }
+  const { data: ets } = await sb.from("interacoes").select("cliente_id,texto,criado_em").eq("tipo", "Etapa").order("criado_em", { ascending: false });
+  entrouEtapa = {};
+  for (const h of ets || []) {
+    const c = clientes.find(x => x.id === h.cliente_id);
+    if (c && !entrouEtapa[h.cliente_id] && h.texto === STATUS[c.status]) entrouEtapa[h.cliente_id] = h.criado_em;
+  }
   const u = await uid(); meuId = u;
   const eq = await sb.rpc("equipe_de", { u });
   faltaV11 = !!eq.error;
@@ -832,6 +869,39 @@ const barra = st => FLUXO.map((k, n) => `<i class="${st !== "perdido" && n < FLU
 const dinheiro = v => "R$ " + Number(v).toLocaleString("pt-BR");
 const opcoes = atual => Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === atual ? "selected" : ""}>${v}</option>`).join("");
 
+// Valor do negócio: valor do imóvel escolhido; senão, o orçamento do cliente.
+const plural = (n, p) => `${n} ${p}${n === 1 ? "" : "s"}`;
+const valorCli = c => Number(c.valor_imovel || c.orcamento || 0);
+// Próximo compromisso em aberto do cliente (o mais antigo, para mostrar atrasados primeiro).
+function proxAtiv(c) {
+  const a = agenda.filter(x => x.cliente_id === c.id && !x.feito).sort((x, y) => new Date(x.quando) - new Date(y.quando))[0];
+  return a ? { ...a, atrasado: new Date(a.quando) < Date.now() } : null;
+}
+function seloAtiv(c) {
+  if (["fechado", "perdido"].includes(c.status)) return "";
+  if (faltaV7) return "";
+  const a = proxAtiv(c);
+  if (!a) return `<span class="selo aviso" title="Nenhum compromisso agendado para este cliente">⚠ Sem próxima ação</span>`;
+  const d = new Date(a.quando), hoje = new Date().toDateString() === d.toDateString();
+  const quando = hoje ? "hoje " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  return `<span class="selo ${a.atrasado ? "ruim" : "ok"}" title="${a.atrasado ? "Compromisso atrasado" : "Próximo compromisso"}">${a.atrasado ? "Atrasado: " : ""}${TIPOS_AG[a.tipo] || "📌 Compromisso"} ${quando}</span>`;
+}
+function seloDias(c) {
+  if (["fechado", "perdido"].includes(c.status)) return "";
+  const desde = entrouEtapa[c.id] || (c.status === "lead" ? c.criado_em : null);
+  if (!desde) return "";
+  const n = diasDesde(desde);
+  return `<span class="selo ${n > 14 ? "ruim" : n > 7 ? "aviso" : ""}" title="Tempo nesta etapa">⏳ ${n === 0 ? "entrou hoje" : n === 1 ? "há 1 dia" : `há ${n} dias`}</span>`;
+}
+const cartaoFunil = c => `
+        <div class="kc" draggable="true" data-id="${c.id}" style="--cor:${CORES[c.status]}">
+          <div class="kt"><strong>${esc(c.nome)}</strong></div>
+          ${valorCli(c) ? `<div class="val">${dinheiro(valorCli(c))}</div>` : ""}
+          <div class="selos">${seloAtiv(c)}${seloDias(c)}</div>
+          <small>${ultimoContato(c)}</small>
+          <div class="kp"><select data-mv="${c.id}" title="Mover para outra etapa">${opcoes(c.status)}</select>${c.telefone ? `<button data-w="${c.id}" title="Abrir WhatsApp">WhatsApp</button>` : ""}<button data-e="${c.id}">Abrir</button></div>
+        </div>`;
+
 function desenhar() {
   $("lista").classList.toggle("hide", telaAtual !== "clientes" || visao !== "lista");
   $("funil").classList.toggle("hide", telaAtual !== "clientes" || visao !== "funil");
@@ -844,19 +914,19 @@ function desenhar() {
   if (telaAtual === "reavaliacao") return desenharReavaliacao();
   if (telaAtual === "cliente") { propostasCliente(); matchCliente(); return agendaCliente(); }
   const itens = filtrados();
+  $("funtopo").classList.toggle("hide", telaAtual !== "clientes" || visao !== "funil");
   if (visao === "funil") {
-    $("funil").innerHTML = Object.entries(STATUS).filter(([k]) => k !== "reavaliacao").map(([k, v]) => {
-      const col = itens.filter(c => c.status === k);
-      return `<div class="col" data-col="${k}"><h4>${v} <span class="mut">${col.length}</span></h4>` + col.map(c => `
-        <div class="kc" draggable="true" data-id="${c.id}">
-          <strong>${esc(c.nome)}</strong>
-          <div class="mini ${c.status}">${barra(c.status)}</div>
-          <small>${esc(c.telefone)}</small>
-          ${c.renda ? `<small>Renda ${dinheiro(c.renda)}</small>` : ""}
-          <small>${ultimoContato(c)}</small>
-          <select data-mv="${c.id}">${opcoes(c.status)}</select>
-          <div class="bar" style="margin:6px 0 0">${c.telefone ? `<button data-w="${c.id}">WhatsApp</button>` : ""}<button data-e="${c.id}">Abrir</button></div>
-        </div>`).join("") + "</div>";
+    const cols = Object.keys(STATUS).filter(k => k !== "reavaliacao" && (encerrados || !["fechado", "perdido"].includes(k)));
+    const abertos = itens.filter(c => !["fechado", "perdido", "reavaliacao"].includes(c.status));
+    const nFec = itens.filter(c => c.status === "fechado").length, nPer = itens.filter(c => c.status === "perdido").length;
+    $("funtopo").innerHTML = `<span><b>${dinheiro(abertos.reduce((t, c) => t + valorCli(c), 0))}</b> em ${abertos.length} negócio${abertos.length === 1 ? "" : "s"} em andamento
+      ${faltaV7 ? "" : `· <span class="selo ruim">${plural(abertos.filter(c => proxAtiv(c)?.atrasado).length, "atrasado")}</span> <span class="selo aviso">${abertos.filter(c => !proxAtiv(c)).length} sem próxima ação</span>`}</span>
+      <button type="button" id="bencerr">${encerrados ? "Esconder" : "Mostrar"} chaves entregues (${nFec}) e perdidos (${nPer})</button>`;
+    $("funil").innerHTML = cols.map(k => {
+      const col = itens.filter(c => c.status === k), tot = col.reduce((t, c) => t + valorCli(c), 0);
+      return `<div class="col" data-col="${k}" style="--cor:${CORES[k]}"><h4><span>${STATUS[k]}</span><span class="n">${col.length}</span></h4>
+        <div class="tot">${dinheiro(tot)}${col.some(c => !valorCli(c)) && col.length ? `<small>${col.filter(c => !valorCli(c)).length} sem valor</small>` : ""}</div>` +
+        (col.length ? col.map(cartaoFunil).join("") : `<div class="vazio">Arraste um cliente para cá</div>`) + "</div>";
     }).join("");
     return;
   }
@@ -975,14 +1045,27 @@ $("esteira").onclick = e => {
   mover(editId, go);
 };
 $("funil").onchange = e => { if (e.target.dataset.mv) mover(e.target.dataset.mv, e.target.value); };
-$("funil").ondragstart = e => { const k = e.target.closest(".kc"); if (k) e.dataTransfer.setData("text/plain", k.dataset.id); };
-$("funil").ondragover = e => { const c = e.target.closest(".col"); if (c) { e.preventDefault(); c.classList.add("over"); } };
-$("funil").ondragleave = e => e.target.closest(".col")?.classList.remove("over");
-$("funil").ondrop = e => {
-  const c = e.target.closest(".col"); if (!c) return;
-  e.preventDefault(); c.classList.remove("over");
-  const id = e.dataTransfer.getData("text/plain");
-  if (id && clientes.find(x => x.id === id)?.status !== c.dataset.col) mover(id, c.dataset.col);
+$("funil").ondragstart = e => {
+  const k = e.target.closest(".kc"); if (!k) return;
+  e.dataTransfer.setData("text/plain", k.dataset.id); k.classList.add("arrastando");
+  if (!encerrados) $("soltar").classList.remove("hide");
+};
+$("funil").ondragend = e => { e.target.closest(".kc")?.classList.remove("arrastando"); $("soltar").classList.add("hide"); };
+for (const z of [$("funil"), $("soltar")]) {
+  z.ondragover = e => { const c = e.target.closest("[data-col]"); if (c) { e.preventDefault(); c.classList.add("over"); } };
+  z.ondragleave = e => e.target.closest("[data-col]")?.classList.remove("over");
+  z.ondrop = e => {
+    const c = e.target.closest("[data-col]"); if (!c) return;
+    e.preventDefault(); c.classList.remove("over"); $("soltar").classList.add("hide");
+    const id = e.dataTransfer.getData("text/plain"), col = c.dataset.col;
+    if (!id || clientes.find(x => x.id === id)?.status === col) return;
+    if (col === "perdido" && !confirm("Marcar este cliente como perdido?")) return;
+    mover(id, col);
+  };
+}
+$("funtopo").onclick = e => {
+  if (e.target.id !== "bencerr") return;
+  encerrados = !encerrados; localStorage.setItem("encerrados", encerrados ? "1" : ""); desenhar();
 };
 $("vlista").onclick = () => { visao = "lista"; localStorage.setItem("visao", visao); desenhar(); };
 $("vfunil").onclick = () => { visao = "funil"; localStorage.setItem("visao", visao); desenhar(); };
