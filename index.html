@@ -317,6 +317,21 @@
   .tag{border-color:var(--bd)}
   a{color:#5ee2bf}
   table th{color:var(--mut)}
+  /* Radar, resultado da visita e menu */
+  .radar .grupo-r{margin:6px 0 2px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .radar .grupo-r.crit{color:var(--bad)}.radar .grupo-r.risco{color:var(--acc)}
+  .radar .rl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;margin:6px 0;border:1px solid var(--bd);border-radius:10px;background:rgba(255,255,255,.03)}
+  .radar .rl.crit{border-left:4px solid var(--bad)}.radar .rl.risco{border-left:4px solid var(--acc)}
+  .radar .rl strong{cursor:pointer}.radar .rl small{display:block;color:var(--mut)}
+  .radar .rl .bar{margin:0;flex-wrap:nowrap}.radar .rl .bar button{padding:5px 9px;font-size:13px}
+  .comp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 10px}
+  .comp label{display:flex;align-items:center;gap:8px;margin:0;padding:10px;border:1px solid var(--bd);border-radius:10px;font-size:14px;color:var(--tx);cursor:pointer}
+  .comp input{width:18px;height:18px;flex:none}
+  .comp label:has(input:checked){border-color:#5ee2bf;background:rgba(94,226,191,.10)}
+  .tag.compareceu{color:var(--ok);border-color:var(--ok)}.tag.faltou,.tag.cancelou{color:var(--bad);border-color:var(--bad)}.tag.remarcou{color:var(--acc);border-color:var(--acc)}
+  .menuop{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:8px 0}
+  .menuop label{display:flex;align-items:center;gap:8px;margin:0;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;font-size:14px;color:var(--tx);cursor:pointer}
+  .menuop input{width:18px;height:18px;flex:none}
   /* Cartões do funil continuam claros */
   .kc{--tx:#2b2620;--mut:#75695d;--bd:#ece3d6;--card:#fff;--bg:#faf6f0;--pri:#2f7a64;--ok:#1e7f4f;--bad:#c62828;background:#fff;color:var(--tx)}
   .kc button,.kc select{background:#fff;color:var(--tx);border-color:var(--bd)}
@@ -471,6 +486,11 @@
         <div class="secao-tit"><h3>Agenda de hoje</h3><div class="bar" style="margin:0"><button data-acao="novocomp">+ Agendar</button><button data-acao="agenda">Ver agenda</button></div></div>
         <div id="aghoje"></div>
       </div>
+      <div class="card radar" id="radarbox" style="margin-bottom:12px">
+        <div class="secao-tit"><h3>Radar: clientes esfriando</h3><span class="mut" id="radarqtd"></span></div>
+        <p class="mut" style="margin:0 0 4px;font-size:13px">Clientes parados há mais de 1 dia e sem nada marcado na agenda. Chame primeiro os críticos.</p>
+        <div id="radar"></div>
+      </div>
       <div class="kpis" id="kpis"></div>
       <div class="duas">
         <div class="card" style="margin:0">
@@ -619,6 +639,12 @@
       <label style="margin-top:10px">Sobre você</label>
       <textarea name="bio" rows="4" placeholder="Ex.: Especialista em Minha Casa Minha Vida no DF. Cuido de tudo, da simulação à entrega das chaves."></textarea>
       <div class="bar" style="margin-top:12px"><button class="pri" type="submit">Salvar perfil</button><button type="button" id="pver">Ver meu site ↗</button></div>
+      <div class="hist" id="menubox">
+        <strong>Telas no menu</strong>
+        <p class="mut" style="margin:4px 0 0;font-size:13px">Desmarque as telas que você não usa. Início e Meu perfil ficam sempre.</p>
+        <div class="menuop" id="menuop"></div>
+        <button type="button" id="menusalvar">Salvar menu</button>
+      </div>
       <div class="hist" id="equipebox"></div>
     </form>
 
@@ -770,6 +796,13 @@
 <dialog id="okdlg">
   <form id="okform">
     <h3 style="margin-top:0">Como foi?</h3>
+    <div class="comp">
+      <label><input type="radio" name="comparecimento" value="compareceu" checked> ✅ <span id="oklbl">Compareceu</span></label>
+      <label><input type="radio" name="comparecimento" value="faltou"> ❌ Faltou</label>
+      <label><input type="radio" name="comparecimento" value="remarcou"> 🔁 Remarcou</label>
+      <label><input type="radio" name="comparecimento" value="cancelou"> 🚫 Cancelou</label>
+    </div>
+    <label id="okmotlbl">Como foi (opcional)</label>
     <textarea name="resultado" rows="3" placeholder="Ex.: gostou do imóvel, vai juntar os documentos"></textarea>
     <div class="bar" style="margin:12px 0 0"><button class="pri" type="submit">✓ Concluir</button><button type="button" id="okcancel">Cancelar</button></div>
   </form>
@@ -1510,14 +1543,66 @@ async function linkSite(imovel) {
   if (imovel) u.searchParams.set("i", imovel);
   return u.href;
 }
+const TELAS_MENU = { clientes: "Clientes", reavaliacao: "Reavaliação", agenda: "Agenda", portfolio: "Portfólio", vendas: "Minhas vendas", gastos: "Gastos", vitrine: "Ver meu site" };
+function aplicarMenu() {
+  const ocultas = perfil?.menu_oculto || [];
+  for (const b of document.querySelectorAll("#menu [data-nav]")) if (TELAS_MENU[b.dataset.nav]) b.classList.toggle("hide", ocultas.includes(b.dataset.nav));
+  $("lvitrine").classList.toggle("hide", ocultas.includes("vitrine"));
+  $("menuop").innerHTML = Object.entries(TELAS_MENU).map(([k, v]) => `<label><input type="checkbox" data-tela="${k}" ${ocultas.includes(k) ? "" : "checked"}> ${v}</label>`).join("");
+}
+$("menusalvar").onclick = async () => {
+  const menu_oculto = [...$("menuop").querySelectorAll("[data-tela]")].filter(x => !x.checked).map(x => x.dataset.tela);
+  const { error } = await sb.from("perfil").upsert({ user_id: await uid(), menu_oculto });
+  if (error) return msg("Erro ao salvar o menu: " + (/menu_oculto/.test(error.message) ? "falta atualizar o banco." : error.message), true);
+  perfil = { ...(perfil || {}), menu_oculto }; aplicarMenu(); msg("Menu salvo.");
+};
 async function marca() {
+  aplicarMenu();
   $("marcanome").textContent = perfil?.nome || "CRM Imobiliário";
   $("marcasub").textContent = perfil?.nome ? "Corretor de imóveis" + (perfil.creci ? " · CRECI " + perfil.creci : "") : "Clientes e imóveis";
   $("lvitrine").href = await linkSite();
 }
 
+// Radar: clientes ativos sem compromisso em aberto e parados há 1 dia ou mais.
+const ultimaAtiv = c => Math.max(...[resumo[c.id]?.ultimo, entrouEtapa[c.id], c.criado_em].filter(Boolean).map(d => new Date(d).getTime()));
+const ultimoComp = c => agenda.filter(a => a.cliente_id === c.id && a.feito).sort((x, y) => new Date(y.quando) - new Date(x.quando))[0];
+function radarLista() {
+  if (faltaV7) return [];
+  return clientes.filter(c => !["fechado", "perdido", "reavaliacao"].includes(c.status) && !proxAtiv(c))
+    .map(c => ({ c, dias: Math.floor((Date.now() - ultimaAtiv(c)) / 864e5), ult: ultimoComp(c) }))
+    .filter(x => x.dias >= 1)
+    .sort((a, b) => b.dias - a.dias);
+}
+function desenharRadar() {
+  const itens = radarLista(), crit = itens.filter(x => x.dias >= 7), risco = itens.filter(x => x.dias < 7);
+  $("radarqtd").textContent = itens.length ? `${crit.length} crítico${crit.length === 1 ? "" : "s"} · ${risco.length} em risco` : "";
+  const linha = (x, cls) => {
+    const motivo = x.ult?.comparecimento === "faltou" ? " · faltou na última " + NOME_AG[x.ult.tipo].toLowerCase()
+      : x.ult?.comparecimento === "cancelou" ? " · cancelou a última " + NOME_AG[x.ult.tipo].toLowerCase() : "";
+    return `<div class="rl ${cls}"><span><strong data-e="${x.c.id}">${esc(x.c.nome)}</strong>
+      <small>${STATUS[x.c.status]} · parado há ${x.dias} dia${x.dias === 1 ? "" : "s"}${motivo}</small></span>
+      <span class="bar">${x.c.telefone ? `<button type="button" data-rzap="${x.c.id}">WhatsApp</button>` : ""}<button type="button" class="pri" data-ragenda="${x.c.id}">Agendar</button></span></div>`;
+  };
+  $("radar").innerHTML = faltaV7 ? '<p class="mut">Rode o schema_v7.sql no Supabase para ativar a agenda.</p>'
+    : !itens.length ? '<p class="mut">Ninguém esfriando: todo cliente ativo tem algo marcado na agenda. 👏</p>'
+    : (crit.length ? `<div class="grupo-r crit">Crítico · 7 dias ou mais</div>` + crit.slice(0, 8).map(x => linha(x, "crit")).join("") : "")
+    + (risco.length ? `<div class="grupo-r risco">Em risco · 1 a 6 dias</div>` + risco.slice(0, 8).map(x => linha(x, "risco")).join("") : "")
+    + (itens.length > 16 ? `<p class="mut" style="margin:6px 0 0">E mais ${itens.length - 16}. Veja todos no funil.</p>` : "");
+}
+$("radar").onclick = async e => {
+  const b = e.target.closest("[data-rzap],[data-ragenda],[data-e]"); if (!b) return;
+  const c = clientes.find(x => x.id === (b.dataset.rzap || b.dataset.ragenda || b.dataset.e)); if (!c) return;
+  if (b.dataset.e) return abrir(c);
+  if (b.dataset.ragenda) return abrirComp({ cliente_id: c.id, tipo: "retorno", imovel_id: c.imovel_id });
+  let n = c.telefone.replace(/\D/g, ""); if (n.length <= 11) n = "55" + n;
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(MODELOS[c.status](c.nome.split(" ")[0]))}`, "_blank");
+  await registrar(c.id, "WhatsApp", "Abriu conversa pelo radar (modelo da etapa " + STATUS[c.status] + ")");
+  carregar();
+};
+
 function desenharInicio() {
   desenharNovidades();
+  desenharRadar();
   const ativos = clientes.filter(c => !["fechado", "perdido", "reavaliacao"].includes(c.status));
   const t = c => resumo[c.id] ? new Date(resumo[c.id].ultimo).getTime() : 0;
   const pend = ativos.filter(c => !resumo[c.id] || diasDesde(resumo[c.id].ultimo) > 7).sort((a, b) => t(a) - t(b));
@@ -1622,7 +1707,7 @@ function itemAgenda(a, comCliente = true) {
       ${i ? `<small>🏘 ${esc(i.titulo)}</small>` : ""}${a.local ? `<small>📍 ${esc(a.local)}</small>` : ""}
       ${a.obs ? `<small>${esc(a.obs)}</small>` : ""}${a.resultado ? `<small>✓ ${esc(a.resultado)}</small>` : ""}
       ${atras ? '<small class="alerta">Atrasado</small>' : ""}</div>
-    <div class="bar">${a.feito ? '<span class="tag fechado">Concluído</span>' : `
+    <div class="bar">${a.feito ? (a.comparecimento && a.comparecimento !== "compareceu" ? `<span class="tag ${a.comparecimento}">${{ faltou: "Faltou", remarcou: "Remarcou", cancelou: "Cancelou" }[a.comparecimento]}</span>` : '<span class="tag fechado">Concluído</span>') : `
       <button type="button" class="pri" data-agok="${a.id}">✓ Concluir</button>
       ${c ? `<button type="button" data-aglembra="${a.id}">Mensagem ao cliente</button>` : ""}
       <button type="button" data-agedit="${a.id}">Reagendar</button>
@@ -1707,7 +1792,11 @@ $("app").addEventListener("click", async e => {
   const id = b.dataset.agok || b.dataset.aglembra || b.dataset.agedit || b.dataset.agdel;
   const a = agenda.find(x => x.id === id);
   if (b.dataset.e && !b.closest("#inicio")) return abrir(clientes.find(x => x.id === b.dataset.e));
-  if (b.dataset.agok) { concluindo = a; $("okform").reset(); $("okdlg").showModal(); }
+  if (b.dataset.agok) {
+    concluindo = a; $("okform").reset();
+    $("oklbl").textContent = a.tipo === "retorno" ? "Falei com o cliente" : "Compareceu";
+    $("okdlg").showModal();
+  }
   if (b.dataset.agedit) abrirComp(a);
   if (b.dataset.agdel && confirm("Excluir este compromisso?")) {
     const { error } = await sb.from("compromissos").delete().eq("id", a.id);
@@ -2039,15 +2128,19 @@ $("okcancel").onclick = () => $("okdlg").close();
 $("okform").onsubmit = async e => {
   e.preventDefault();
   const a = concluindo, resultado = e.target.resultado.value.trim() || null;
-  const { error } = await sb.from("compromissos").update({ feito: true, resultado }).eq("id", a.id);
+  const comparecimento = e.target.querySelector('[name="comparecimento"]:checked')?.value || "compareceu";
+  let { error } = await sb.from("compromissos").update({ feito: true, resultado, comparecimento }).eq("id", a.id);
+  if (error && /comparecimento/.test(error.message)) ({ error } = await sb.from("compromissos").update({ feito: true, resultado }).eq("id", a.id));
   if (error) return msg("Erro ao concluir: " + error.message, true);
   $("okdlg").close();
   const c = clientes.find(x => x.id === a.cliente_id);
-  if (c) await registrar(c.id, CONTATO_AG[a.tipo], `${NOME_AG[a.tipo]} concluído${resultado ? ": " + resultado : ""}`);
-  msg("Concluído: " + NOME_AG[a.tipo] + ".");
-  // Visita feita move o cliente para "Visita realizada".
-  if (c && a.tipo === "visita" && ["lead", "visita"].includes(c.status)) await mover(c.id, "visita_feita");
+  const TXT = { compareceu: "concluído", faltou: "o cliente faltou", remarcou: "o cliente remarcou", cancelou: "o cliente cancelou" };
+  if (c) await registrar(c.id, comparecimento === "compareceu" ? CONTATO_AG[a.tipo] : "Anotação", `${NOME_AG[a.tipo]}: ${TXT[comparecimento]}${resultado ? " (" + resultado + ")" : ""}`);
+  msg(`${NOME_AG[a.tipo]}: ${TXT[comparecimento]}.`);
+  // Visita feita move o cliente para "Visita realizada"; se remarcou, já abre a agenda para a nova data.
+  if (c && comparecimento === "compareceu" && a.tipo === "visita" && ["lead", "visita"].includes(c.status)) await mover(c.id, "visita_feita");
   else await carregar();
+  if (comparecimento === "remarcou") abrirComp({ cliente_id: a.cliente_id, imovel_id: a.imovel_id, tipo: a.tipo, local: a.local, duracao: a.duracao });
 };
 
 // ---------- Minhas vendas: vendas concluídas, comissões e meta ----------
